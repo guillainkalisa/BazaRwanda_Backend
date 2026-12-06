@@ -27,7 +27,9 @@ urlpatterns = [
     path("answers", answers.create_answer),
     path("answers/upvote", answers.upvote_answer),
     path("answers/downvote", answers.downvote_answer),
+    path("answers/<int:answer_id>", answers.answer_detail),
     path("answers/<int:answer_id>/replies", answers.create_reply),
+    path("replies/<int:reply_id>", answers.reply_detail),
     path("answers/<int:answer_id>/confirm", answers.confirm_answer),
     # People
     path("users/me", accounts.update_me),

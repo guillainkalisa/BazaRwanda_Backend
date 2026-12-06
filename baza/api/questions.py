@@ -2,6 +2,7 @@
 
 from django.db import transaction
 from django.db.models import Case, IntegerField, Q, Value, When
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import api_view, throttle_classes
 from rest_framework.exceptions import NotAuthenticated
@@ -103,35 +104,47 @@ def questions_of_category(request, category_id):
 # ---- Asking -----------------------------------------------------------------
 
 
+def _question_fields(data, current=None):
+    """Reads and checks what the ask form sends. With `current`, fields left out keep their value."""
+    title = plain(data.get("title"), 150) if "title" in data or current is None else current.title
+    if "category_id" in data or current is None:
+        category = Category.objects.filter(pk=as_int(data.get("category_id"))).first()
+    else:
+        category = current.category
+    if not title or category is None:
+        raise Problem("A title and a topic are required.")
+
+    names = None  # None = leave the tags as they are
+    if "tags" in data or current is None:
+        raw_tags = data.get("tags")
+        names = []
+        for raw in raw_tags if isinstance(raw_tags, list) else []:
+            name = plain(raw, 40).lstrip("#").lower()
+            if name and name not in names:
+                names.append(name)
+        if len(names) > MAX_TAGS:
+            raise Problem(f"Use at most {MAX_TAGS} tags.")
+
+    body = plain(data.get("description"), 5000) if "description" in data or current is None else current.body
+    return title, category, body, names
+
+
+def _set_tags(question, names):
+    question.tags.set([Tag.objects.get_or_create(name=name)[0] for name in names])
+
+
 def _ask(request):
     if not request.user.is_authenticated:
         raise NotAuthenticated("Log in to ask a question.")
     check_rate(request, "write")
-    title = plain(request.data.get("title"), 150)
-    category = Category.objects.filter(pk=as_int(request.data.get("category_id"))).first()
-    if not title or category is None:
-        raise Problem("A title and a topic are required.")
-
-    raw_tags = request.data.get("tags")
-    names = []
-    for raw in raw_tags if isinstance(raw_tags, list) else []:
-        name = plain(raw, 40).lstrip("#").lower()
-        if name and name not in names:
-            names.append(name)
-    if len(names) > MAX_TAGS:
-        raise Problem(f"Use at most {MAX_TAGS} tags.")
-
+    title, category, body, names = _question_fields(request.data)
     urgency = as_int(request.data.get("urgency_level")) or 1
     with transaction.atomic():
         # The author is the person holding the token, never a field of the request.
         question = Question.objects.create(
-            author=request.user,
-            category=category,
-            title=title,
-            body=plain(request.data.get("description"), 5000),
-            urgency=min(3, max(1, urgency)),
+            author=request.user, category=category, title=title, body=body, urgency=min(3, max(1, urgency))
         )
-        question.tags.set([Tag.objects.get_or_create(name=name)[0] for name in names])
+        _set_tags(question, names)
         for follower_id in category.followers.values_list("id", flat=True):
             notify(follower_id, "question", request.user, question=question, category=category)
 
@@ -140,6 +153,48 @@ def _ask(request):
         {"message": "Question posted.", "data": {"question": presenters.question_summary(created)}},
         status=status.HTTP_201_CREATED,
     )
+
+
+def own_post(queryset, post_id, user, kind):
+    """The visible post with this id, if `user` wrote it. Otherwise 401, 404 or 403."""
+    if not user.is_authenticated:
+        raise NotAuthenticated("Log in first.")
+    post = queryset.filter(pk=as_int(post_id)).first()
+    if post is None:
+        raise NotFound(f"{kind} not found.")
+    if post.author_id != user.id:
+        raise Forbidden("You can only change what you wrote yourself.")
+    return post
+
+
+def _edit_question(request, question_id):
+    question = own_post(Question.objects.filter(hidden=False), question_id, request.user, "Question")
+    check_rate(request, "write")
+    title, category, body, names = _question_fields(request.data, current=question)
+    with transaction.atomic():
+        question.title, question.category, question.body = title, category, body
+        question.edited_at = timezone.now()
+        question.save(update_fields=["title", "category", "body", "edited_at"])
+        if names is not None:
+            _set_tags(question, names)
+    changed = presenters.visible_questions().get(pk=question.pk)
+    return Response(
+        {
+            "data": {
+                "question": presenters.question_summary(changed),
+                "tags": [{"tag_name": tag.name} for tag in changed.tags.all()],
+            }
+        }
+    )
+
+
+def _delete_question(request, question_id):
+    question = own_post(Question.objects.filter(hidden=False), question_id, request.user, "Question")
+    # Other people's answers would disappear with it, and their work is not the asker's to remove.
+    if question.answers.exclude(author=request.user).exists():
+        raise Problem("Other people have answered this question, so it can no longer be deleted.", 409)
+    question.delete()
+    return Response({"success": True})
 
 
 # ---- One question -----------------------------------------------------------
@@ -152,8 +207,12 @@ def _visible_question(question_id):
     return question
 
 
-@api_view(["GET"])
+@api_view(["GET", "PATCH", "DELETE"])
 def question_detail(request, question_id):
+    if request.method == "PATCH":
+        return _edit_question(request, question_id)
+    if request.method == "DELETE":
+        return _delete_question(request, question_id)
     question = _visible_question(question_id)
     user = request.user if request.user.is_authenticated else None
 

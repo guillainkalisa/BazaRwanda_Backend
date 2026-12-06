@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-06 — Edit and delete your own posts
+
+- `PATCH` and `DELETE` on `/questions/:id`, `/answers/:id` and `/replies/:id`, for the writer only.
+- Questions, answers and replies carry `edited_at`.
+- A question that other people answered cannot be deleted (409).
+
 ## 2026-12-06 — Public repository
 
 - The repository is public, so CI on GitHub runs on every push and pull request at no cost.

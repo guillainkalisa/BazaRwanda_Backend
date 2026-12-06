@@ -10,7 +10,7 @@ from ..text import clean_html, escaped, has_text
 from . import presenters
 from .common import as_int, login_required, notify, scoped
 from .errors import Forbidden, NotFound, Problem
-from .questions import cast_vote
+from .questions import cast_vote, own_post
 
 MAX_ANSWER_LENGTH = 20000
 
@@ -29,10 +29,7 @@ def create_answer(request):
     question = Question.objects.filter(pk=as_int(request.data.get("question_id")), hidden=False).first()
     if question is None:
         raise NotFound("Question not found.")
-    # Cleaned here as well as in the browser: other programs can call this address too.
-    body = clean_html(str(request.data.get("body") or "")[:MAX_ANSWER_LENGTH])
-    if not has_text(body):
-        raise Problem("The answer is empty.")
+    body = _clean_answer(request.data.get("body"))
 
     answer = Answer.objects.create(question=question, author=request.user, body=body)
     readers = {question.author_id, *question.followers.values_list("id", flat=True)}
@@ -43,6 +40,50 @@ def create_answer(request):
     return Response(
         {"message": "Answer posted.", "data": presenters.answer_view(created)}, status=status.HTTP_201_CREATED
     )
+
+
+def _clean_answer(raw):
+    # Cleaned here as well as in the browser: other programs can call this address too.
+    body = clean_html(str(raw or "")[:MAX_ANSWER_LENGTH])
+    if not has_text(body):
+        raise Problem("The answer is empty.")
+    return body
+
+
+@api_view(["PATCH", "DELETE"])
+@throttle_classes([scoped("write")])
+def answer_detail(request, answer_id):
+    """The writer changes or removes their own answer."""
+    visible = Answer.objects.filter(hidden=False, question__hidden=False)
+    answer = own_post(visible, answer_id, request.user, "Answer")
+    if request.method == "DELETE":
+        answer.delete()  # an accepted answer is un-accepted by the database (SET_NULL)
+        return Response({"success": True})
+
+    answer.body = _clean_answer(request.data.get("body"))
+    answer.edited_at = timezone.now()
+    answer.save(update_fields=["body", "edited_at"])
+    changed = presenters.visible_answers().prefetch_related("replies__author").get(pk=answer.pk)
+    return Response({"data": presenters.answer_view(changed)})
+
+
+@api_view(["PATCH", "DELETE"])
+@throttle_classes([scoped("write")])
+def reply_detail(request, reply_id):
+    """The writer changes or removes their own reply."""
+    visible = Reply.objects.filter(answer__hidden=False, answer__question__hidden=False)
+    reply = own_post(visible, reply_id, request.user, "Reply")
+    if request.method == "DELETE":
+        reply.delete()
+        return Response({"success": True})
+
+    body = escaped(request.data.get("body"), 500)
+    if not body:
+        raise Problem("The reply is empty.")
+    reply.body = body
+    reply.edited_at = timezone.now()
+    reply.save(update_fields=["body", "edited_at"])
+    return Response({"data": presenters.reply_view(reply)})
 
 
 def _vote_on_answer(request, value):

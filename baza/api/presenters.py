@@ -68,6 +68,7 @@ def question_summary(question):
         "author_verification": author.verification,
         "isVerified": bool(author.verification_type),
         "created_at": iso(question.created_at),
+        "edited_at": iso(question.edited_at),
         "status": question_status(question),
         "upvotes": question.up,
         "answers": question.answer_count,
@@ -82,6 +83,7 @@ def reply_view(reply):
         "author_id": reply.author_id,
         "body": reply.body,
         "created_at": iso(reply.created_at),
+        "edited_at": iso(reply.edited_at),
     }
 
 
@@ -100,6 +102,7 @@ def answer_view(answer, mine=None):
         "isOfficial": author.verification_type == "institution",
         "body": answer.body,
         "created_at": iso(answer.created_at),
+        "edited_at": iso(answer.edited_at),
         "upvotes": answer.up,
         "downvotes": answer.down,
         "isUpvoted": answer.id in mine.get("up", ()),

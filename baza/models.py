@@ -138,6 +138,7 @@ class Question(models.Model):
     followers = models.ManyToManyField(User, related_name="followed_questions", blank=True)
     hidden = models.BooleanField(default=False, db_index=True, help_text="Hidden by a moderator.")
     created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    edited_at = models.DateTimeField(null=True, blank=True, help_text="When the writer last changed it.")
 
     def __str__(self):
         return self.title
@@ -150,6 +151,7 @@ class Answer(models.Model):
     hidden = models.BooleanField(default=False, db_index=True, help_text="Hidden by a moderator.")
     last_confirmed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
+    edited_at = models.DateTimeField(null=True, blank=True, help_text="When the writer last changed it.")
 
     def __str__(self):
         return f"Answer {self.pk} to: {self.question.title}"
@@ -160,6 +162,7 @@ class Reply(models.Model):
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name="replies")
     body = models.CharField(max_length=500, help_text="Plain text.")
     created_at = models.DateTimeField(default=timezone.now)
+    edited_at = models.DateTimeField(null=True, blank=True, help_text="When the writer last changed it.")
 
     class Meta:
         ordering = ["created_at", "id"]

@@ -21,10 +21,14 @@ status (400, 401, 403, 404, 409, 429).
 | `GET /questions/categories/:id` | anyone | Questions of a topic |
 | `GET /questions/:id` | anyone | The question, its answers and replies, related questions |
 | `POST /questions` | member | Ask |
+| `PATCH /questions/:id` | the asker | Change `title`, `description`, `tags`, `category_id`; fields left out stay |
+| `DELETE /questions/:id` | the asker | Remove it, unless someone else has answered (409) |
 | `POST /questions/upvote`, `/downvote` | member | Vote; the same vote again removes it |
 | `POST /questions/:id/follow` | member | Follow or unfollow |
 | `POST /questions/:id/accept` | the asker | Mark (or with `null` unmark) the answer that solved it |
 | `POST /answers` | member | Answer |
+| `PATCH /answers/:id`, `DELETE /answers/:id` | the writer | Change the `body`, or remove the answer |
+| `PATCH /replies/:id`, `DELETE /replies/:id` | the writer | Change the `body`, or remove the reply |
 | `POST /answers/upvote`, `/downvote` | member, not the writer | Vote on an answer |
 | `POST /answers/:id/replies` | member | A short plain reply |
 | `POST /answers/:id/confirm` | member, not the writer | "Still correct", on and off |
@@ -38,6 +42,10 @@ status (400, 401, 403, 404, 409, 429).
 
 ## Decided here
 
+- **Editing:** only the writer changes or removes a post; moderators hide instead. A changed
+  post carries `edited_at` (questions, answers and replies; `null` when never changed).
+- **Deleting is final.** A question with answers from other people cannot be deleted, because
+  their work would disappear with it. Deleting an accepted answer un-accepts it.
 - **Pages** hold 10 questions; `limit` may ask for up to 50.
 - **Search** needs every word of `q` to be in the title or the text.
 - **Sorts:** `newest` (default), `top` (most upvotes), `trending` (most answers), `unanswered`.
@@ -59,4 +67,4 @@ status (400, 401, 403, 404, 409, 429).
 | 15. Error codes | Sentences only |
 | 16. Sign-up with a phone number | Email only |
 | 21. Session in an `HttpOnly` cookie | Bearer tokens |
-| Roadmap steps 7 to 12 | Edit and delete, link previews, institutions and the rest |
+| Roadmap steps 7 to 12 | Account basics, link previews, institutions and the rest |
