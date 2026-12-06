@@ -32,8 +32,7 @@ file; `tests/base.py` gives every test three people (a member, a verified profes
 moderator), two topics and `as_user()` to act as one of them.
 
 Before every push: `./check` (lint, formatting, missing migrations, tests). CI on GitHub runs
-the same checks, but only when started by hand from the Actions tab, because a private
-repository has a limited number of free minutes each month.
+the same checks on every push and pull request.
 
 ## With the frontend
 

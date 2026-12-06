@@ -1,9 +1,9 @@
 # Changelog
 
-## 2026-12-06 — Checks run locally
+## 2026-12-06 — Public repository
 
-- `./check` runs lint, formatting, the migration check and the tests in one command.
-- CI on GitHub no longer starts on every push; it is started by hand, to save Actions minutes.
+- The repository is public, so CI on GitHub runs on every push and pull request at no cost.
+- `./check` runs the same checks locally: lint, formatting, the migration check and the tests.
 
 ## 2026-12-06 — First version
 
