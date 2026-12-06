@@ -27,6 +27,7 @@ and `admin@bazarwanda.test` (moderator, and may open `/admin`).
 
 | Command | What it does |
 |---|---|
+| `./check` | Everything to run before a push: lint, formatting, migrations, tests |
 | `python manage.py test tests` | Runs the tests |
 | `ruff check . && ruff format --check .` | Lint and formatting |
 | `python manage.py devdb` / `devdb --stop` | Start or stop the development database |

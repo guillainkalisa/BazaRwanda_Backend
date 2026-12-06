@@ -31,8 +31,9 @@ Tests create and remove their own database on the same PostgreSQL server. Each a
 file; `tests/base.py` gives every test three people (a member, a verified professional, a
 moderator), two topics and `as_user()` to act as one of them.
 
-Before every commit: `ruff check . && ruff format --check . && python manage.py test tests`.
-CI runs the same.
+Before every push: `./check` (lint, formatting, missing migrations, tests). CI on GitHub runs
+the same checks, but only when started by hand from the Actions tab, because a private
+repository has a limited number of free minutes each month.
 
 ## With the frontend
 

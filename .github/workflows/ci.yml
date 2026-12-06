@@ -1,9 +1,9 @@
 name: CI
 
+# Started by hand only (Actions tab, "Run workflow"): a private repository has a limited
+# number of free minutes each month. The same checks run on your machine with `./check`.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 jobs:
   check:

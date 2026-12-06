@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-06 — Checks run locally
+
+- `./check` runs lint, formatting, the migration check and the tests in one command.
+- CI on GitHub no longer starts on every push; it is started by hand, to save Actions minutes.
+
 ## 2026-12-06 — First version
 
 The backend exists. It implements the contract the frontend was built against, and the
