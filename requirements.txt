@@ -1,0 +1,9 @@
+dj-database-url==3.1.2
+Django==5.2.20
+django-cors-headers==4.9.0
+djangorestframework==3.18.3
+gunicorn==27.0.1
+nh3==0.3.8
+psycopg==3.3.9
+psycopg-binary==3.3.9
+whitenoise==6.12.0

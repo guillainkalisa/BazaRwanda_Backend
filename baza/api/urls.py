@@ -1,0 +1,42 @@
+"""Every address of the API, in the order of docs/api-contract.md. No trailing slashes."""
+
+from django.urls import path
+
+from . import accounts, answers, community, questions
+
+urlpatterns = [
+    # Accounts
+    path("auth/signup", accounts.signup),
+    path("auth/login", accounts.login),
+    path("auth/logout", accounts.logout),
+    path("auth/me", accounts.me),
+    path("auth/google", accounts.google_start),
+    path("auth/google/callback", accounts.google_callback, name="google-callback"),
+    # Topics
+    path("categories", questions.categories),
+    path("categories/<int:category_id>/follow", questions.follow_category),
+    # Questions
+    path("questions", questions.questions),
+    path("questions/upvote", questions.upvote_question),
+    path("questions/downvote", questions.downvote_question),
+    path("questions/categories/<int:category_id>", questions.questions_of_category),
+    path("questions/<int:question_id>", questions.question_detail),
+    path("questions/<int:question_id>/follow", questions.follow_question),
+    path("questions/<int:question_id>/accept", questions.accept_answer),
+    # Answers
+    path("answers", answers.create_answer),
+    path("answers/upvote", answers.upvote_answer),
+    path("answers/downvote", answers.downvote_answer),
+    path("answers/<int:answer_id>/replies", answers.create_reply),
+    path("answers/<int:answer_id>/confirm", answers.confirm_answer),
+    # People
+    path("users/me", accounts.update_me),
+    path("users/<int:user_id>", accounts.profile),
+    # Notifications
+    path("notifications", community.notifications),
+    path("notifications/read", community.read_notifications),
+    # Reports and moderation
+    path("reports", community.create_report),
+    path("moderation/cases", community.moderation_cases),
+    path("moderation/cases/<str:target_type>/<int:target_id>", community.resolve_case),
+]

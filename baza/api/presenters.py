@@ -1,0 +1,149 @@
+"""Turns database rows into the JSON the frontend reads (docs/api-contract.md).
+Views fetch; these functions only shape."""
+
+from datetime import timedelta
+
+from django.db.models import Count, Q
+from django.utils import timezone
+
+from ..models import Answer, Question
+
+TRENDING_DAYS = 14
+TRENDING_ACTIVITY = 4  # upvotes + answers
+
+
+def iso(moment):
+    return moment.isoformat().replace("+00:00", "Z") if moment else None
+
+
+# ---- Querysets with the counts the presenters need --------------------------
+
+
+def visible_questions():
+    return (
+        Question.objects.filter(hidden=False)
+        .select_related("author", "category")
+        .annotate(
+            up=Count("votes", filter=Q(votes__value=1), distinct=True),
+            down=Count("votes", filter=Q(votes__value=-1), distinct=True),
+            answer_count=Count("answers", filter=Q(answers__hidden=False), distinct=True),
+        )
+    )
+
+
+def visible_answers():
+    return (
+        Answer.objects.filter(hidden=False, question__hidden=False)
+        .select_related("author", "question")
+        .annotate(
+            up=Count("votes", filter=Q(votes__value=1), distinct=True),
+            down=Count("votes", filter=Q(votes__value=-1), distinct=True),
+            confirmation_count=Count("confirmations", distinct=True),
+        )
+    )
+
+
+# ---- Shapes -----------------------------------------------------------------
+
+
+def question_status(question):
+    if question.answer_count == 0:
+        return "Unresolved"
+    recent = question.created_at >= timezone.now() - timedelta(days=TRENDING_DAYS)
+    return "Trending" if recent and question.up + question.answer_count >= TRENDING_ACTIVITY else "Active"
+
+
+def question_summary(question):
+    """`question` comes from visible_questions()."""
+    author = question.author
+    return {
+        "id": question.id,
+        "title": question.title,
+        "body": question.body,
+        "category_id": question.category_id,
+        "category": question.category.name,
+        "author": author.name,
+        "author_id": author.id,
+        "author_photo": author.photo,
+        "author_verification": author.verification,
+        "isVerified": bool(author.verification_type),
+        "created_at": iso(question.created_at),
+        "status": question_status(question),
+        "upvotes": question.up,
+        "answers": question.answer_count,
+        "accepted_answer_id": question.accepted_answer_id,
+    }
+
+
+def reply_view(reply):
+    return {
+        "id": reply.id,
+        "author": reply.author.name,
+        "author_id": reply.author_id,
+        "body": reply.body,
+        "created_at": iso(reply.created_at),
+    }
+
+
+def answer_view(answer, mine=None):
+    """`answer` comes from visible_answers(). `mine` holds what the current user did:
+    `{"up": {ids}, "down": {ids}, "confirmed": {ids}}`."""
+    mine = mine or {}
+    author = answer.author
+    return {
+        "id": answer.id,
+        "question_id": answer.question_id,
+        "author": author.name,
+        "author_id": author.id,
+        "author_photo": author.photo,
+        "author_verification": author.verification,
+        "isOfficial": author.verification_type == "institution",
+        "body": answer.body,
+        "created_at": iso(answer.created_at),
+        "upvotes": answer.up,
+        "downvotes": answer.down,
+        "isUpvoted": answer.id in mine.get("up", ()),
+        "isDownvoted": answer.id in mine.get("down", ()),
+        "confirmations": answer.confirmation_count,
+        "isConfirmed": answer.id in mine.get("confirmed", ()),
+        "last_confirmed_at": iso(answer.last_confirmed_at),
+        "replies": [reply_view(reply) for reply in answer.replies.all()],
+    }
+
+
+def session(user, token):
+    """The answer to a successful login, sign-up or Google sign-in."""
+    return {
+        "success": True,
+        "message": "Login successful",
+        "token": token,
+        "refreshToken": "",
+        "user_id": user.id,
+        "user": {"name": user.name, "email": user.email, "photo": user.photo, "isAdmin": user.is_moderator},
+    }
+
+
+def public_user(user):
+    """A profile as everyone sees it. No email address."""
+    return {
+        "id": user.id,
+        "name": user.name,
+        "bio": user.bio,
+        "photo": user.photo,
+        "website": user.website,
+        "created_at": iso(user.created_at),
+        "verification": user.verification,
+    }
+
+
+def notification_view(item):
+    return {
+        "id": item.id,
+        "type": item.type,
+        "actor": item.actor.name if item.actor else None,
+        "question_id": item.question_id,
+        "question_title": item.question.title if item.question else "",
+        "topic": item.category.name if item.category else None,
+        "created_at": iso(item.created_at),
+        "read": item.read,
+    }

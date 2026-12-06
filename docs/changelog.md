@@ -1,0 +1,20 @@
+# Changelog
+
+## 2026-12-06 — First version
+
+The backend exists. It implements the contract the frontend was built against, and the
+frontend's browser tests pass against it.
+
+- Accounts: sign up, log in, log out, Google sign-in (when configured), public profiles
+  without email, editing one's own profile. Login tokens are stored as fingerprints, last
+  30 days and end at logout.
+- Topics, the feed, search with pages and four sorts, one question with answers and replies.
+- Asking, answering, votes on questions and answers, replies, "Still correct", "This solved
+  it", following questions and topics.
+- Notifications for answers, replies, accepted and confirmed answers, new questions in a
+  followed topic, and hidden posts.
+- Reports and moderation: keep, hide, restore. Hidden posts disappear everywhere.
+- Badges for institutions and verified professionals, given in the staff site.
+- Safety: authors come from the token, HTML is cleaned on the server, request limits on
+  login, sign-up and writing, only the configured frontend may call the API from a browser.
+- Tooling: 46 tests on PostgreSQL, ruff, CI, a one-command development database, sample data.
