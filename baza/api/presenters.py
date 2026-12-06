@@ -46,6 +46,11 @@ def visible_answers():
 # ---- Shapes -----------------------------------------------------------------
 
 
+def public_id(user):
+    """The id to link a name to its profile. A closed account has no profile."""
+    return user.id if user.is_active else None
+
+
 def question_status(question):
     if question.answer_count == 0:
         return "Unresolved"
@@ -63,7 +68,7 @@ def question_summary(question):
         "category_id": question.category_id,
         "category": question.category.name,
         "author": author.name,
-        "author_id": author.id,
+        "author_id": public_id(author),
         "author_photo": author.photo,
         "author_verification": author.verification,
         "isVerified": bool(author.verification_type),
@@ -80,7 +85,7 @@ def reply_view(reply):
     return {
         "id": reply.id,
         "author": reply.author.name,
-        "author_id": reply.author_id,
+        "author_id": public_id(reply.author),
         "body": reply.body,
         "created_at": iso(reply.created_at),
         "edited_at": iso(reply.edited_at),
@@ -96,7 +101,7 @@ def answer_view(answer, mine=None):
         "id": answer.id,
         "question_id": answer.question_id,
         "author": author.name,
-        "author_id": author.id,
+        "author_id": public_id(author),
         "author_photo": author.photo,
         "author_verification": author.verification,
         "isOfficial": author.verification_type == "institution",
@@ -143,7 +148,7 @@ def notification_view(item):
     return {
         "id": item.id,
         "type": item.type,
-        "actor": item.actor.name if item.actor else None,
+        "actor": (item.actor.name or None) if item.actor else None,
         "question_id": item.question_id,
         "question_title": item.question.title if item.question else "",
         "topic": item.category.name if item.category else None,

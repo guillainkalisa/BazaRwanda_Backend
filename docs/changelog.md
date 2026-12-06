@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 — Account basics
+
+- Change password (other devices are logged out), change email, upload or remove a profile
+  photo, close the account.
+- A closed account's questions and answers stay, without a name.
+- `GET /auth/me` says whether the account has a password.
+
 ## 2026-12-06 — Edit and delete your own posts
 
 - `PATCH` and `DELETE` on `/questions/:id`, `/answers/:id` and `/replies/:id`, for the writer only.

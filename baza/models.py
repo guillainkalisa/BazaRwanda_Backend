@@ -40,7 +40,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     name = models.CharField(max_length=80)
     bio = models.CharField(max_length=200, blank=True)
     website = models.CharField(max_length=120, blank=True)
-    photo = models.URLField(max_length=500, blank=True)
+    photo = models.CharField(
+        max_length=500, blank=True, help_text="A web address (Google) or the path of the uploaded photo."
+    )
     google_sub = models.CharField(max_length=64, blank=True, db_index=True, help_text="Google's id for this person.")
 
     is_moderator = models.BooleanField(default=False, help_text="May review reports and hide posts.")
@@ -66,6 +68,16 @@ class User(AbstractBaseUser, PermissionsMixin):
         if not self.verification_type:
             return None
         return {"type": self.verification_type, "label": self.verification_label}
+
+
+class UserPhoto(models.Model):
+    """An uploaded profile photo. Small (the browser shrinks it first), so it is kept in the
+    database: nothing to lose on a host without a permanent disk, nothing extra to back up."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="uploaded_photo")
+    content = models.BinaryField()
+    content_type = models.CharField(max_length=20)
+    updated_at = models.DateTimeField(default=timezone.now)
 
 
 class AuthToken(models.Model):

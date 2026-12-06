@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import accounts, answers, community, questions
+from . import account, accounts, answers, community, questions
 
 urlpatterns = [
     # Accounts
@@ -33,6 +33,11 @@ urlpatterns = [
     path("answers/<int:answer_id>/confirm", answers.confirm_answer),
     # People
     path("users/me", accounts.update_me),
+    path("users/me/password", account.change_password),
+    path("users/me/email", account.change_email),
+    path("users/me/photo", account.my_photo),
+    path("users/me/delete", account.delete_account),
+    path("users/<int:user_id>/photo", account.photo),
     path("users/<int:user_id>", accounts.profile),
     # Notifications
     path("notifications", community.notifications),

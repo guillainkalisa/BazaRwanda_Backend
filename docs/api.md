@@ -13,7 +13,7 @@ status (400, 401, 403, 404, 409, 429).
 | `POST /auth/signup` | anyone | Creates the account and answers with a session (logged in at once) |
 | `POST /auth/login` | anyone | The session: `token`, `user_id`, `user{name,email,photo,isAdmin}` |
 | `POST /auth/logout` | anyone | Ends this token |
-| `GET /auth/me` | member | Who this token belongs to |
+| `GET /auth/me` | member | Who this token belongs to, and `hasPassword` |
 | `GET /auth/google` | anyone | Opens Google sign-in (popup) |
 | `GET /categories` | anyone | Topics, with `isFollowing` |
 | `POST /categories/:id/follow` | member | Follow or unfollow a topic |
@@ -34,6 +34,11 @@ status (400, 401, 403, 404, 409, 429).
 | `POST /answers/:id/confirm` | member, not the writer | "Still correct", on and off |
 | `GET /users/:id` | anyone | Public profile with questions and answers. No email |
 | `PATCH /users/me` | member | Change name, bio, website |
+| `POST /users/me/password` | member | `{current_password, new_password}`; other devices are logged out |
+| `POST /users/me/email` | member | `{email, password}` |
+| `PUT /users/me/photo`, `DELETE /users/me/photo` | member | `{image}` as a data URL (JPEG, PNG or WebP, at most 200 kB); answers the photo's path |
+| `GET /users/:id/photo` | anyone | The photo itself |
+| `POST /users/me/delete` | member | `{password}`; closes the account |
 | `GET /notifications` | member | The latest 50 and the number unread |
 | `POST /notifications/read` | member | Mark all (or `ids`) as read |
 | `POST /reports` | member, not the writer | Report a question or an answer |
@@ -42,6 +47,17 @@ status (400, 401, 403, 404, 409, 429).
 
 ## Decided here
 
+- **Sensitive changes ask for the password again** (password, email, closing the account),
+  answered with 403 when it is wrong. An account made with Google that has no password is
+  let through, and can choose its first password without a current one.
+- **Closing an account** removes the person (name, email, photo, badge, follows,
+  notifications, logins) and keeps what they wrote, shown without a name and with
+  `author_id: null`. The email address becomes free again.
+- **Profile photos live in the database.** The browser shrinks a photo before sending it, so
+  it is small; nothing is lost on a host without a permanent disk. `photo` is then a path
+  (`/api/users/7/photo?v=…`) to put after the backend's address; a Google photo stays a full
+  web address.
+- **A new email address is not verified** (no email is sent yet).
 - **Editing:** only the writer changes or removes a post; moderators hide instead. A changed
   post carries `edited_at` (questions, answers and replies; `null` when never changed).
 - **Deleting is final.** A question with answers from other people cannot be deleted, because
@@ -67,4 +83,5 @@ status (400, 401, 403, 404, 409, 429).
 | 15. Error codes | Sentences only |
 | 16. Sign-up with a phone number | Email only |
 | 21. Session in an `HttpOnly` cookie | Bearer tokens |
-| Roadmap steps 7 to 12 | Account basics, link previews, institutions and the rest |
+| Password reset, email verification | Need a way to send email |
+| Roadmap steps 7 to 12 | Notification choices, link previews, institutions and the rest |

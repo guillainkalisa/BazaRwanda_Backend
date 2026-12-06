@@ -13,6 +13,7 @@ baza/
   api/
     urls.py        every address of the API
     accounts.py    sign up, log in, Google, profiles
+    account.py     one's own password, email, photo; closing the account
     questions.py   topics, feed and search, one question, asking, votes, follows
     answers.py     answering, votes, replies, "Still correct"
     community.py   notifications, reports, moderation
@@ -66,6 +67,7 @@ minute. Signing up: 10 an hour. Writing (asking, answering, voting, reporting): 
 |---|---|
 | User | email, name, bio, website, photo, moderator flag, badge (institution or professional + label) |
 | AuthToken | one login on one device (fingerprint, expiry) |
+| UserPhoto | an uploaded profile photo (small, kept in the database) |
 | Category, Tag | topics (with followers) and free tags |
 | Question | title, plain text, topic, tags, accepted answer, followers, hidden |
 | Answer, Reply | cleaned HTML; short plain replies |

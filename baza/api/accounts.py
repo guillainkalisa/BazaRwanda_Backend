@@ -85,7 +85,14 @@ def logout(request):
 @login_required()
 def me(request):
     user = request.user
-    return Response({"user_id": user.id, "user": presenters.session(user, "")["user"]})
+    return Response(
+        {
+            "user_id": user.id,
+            "user": presenters.session(user, "")["user"],
+            # False for an account made with Google that never chose a password.
+            "hasPassword": user.has_usable_password(),
+        }
+    )
 
 
 # ---- Google -----------------------------------------------------------------
