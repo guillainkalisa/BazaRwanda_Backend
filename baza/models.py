@@ -184,6 +184,12 @@ class Answer(models.Model):
     body = models.TextField(help_text="Cleaned HTML.")
     hidden = models.BooleanField(default=False, db_index=True, help_text="Hidden by a moderator.")
     last_confirmed_at = models.DateTimeField(null=True, blank=True)
+    author_confirmed_at = models.DateTimeField(
+        null=True, blank=True, help_text="When the writer last said it is still correct."
+    )
+    recheck_asked_at = models.DateTimeField(
+        null=True, blank=True, help_text="When the writer was last asked whether it is still correct."
+    )
     created_at = models.DateTimeField(default=timezone.now)
     edited_at = models.DateTimeField(null=True, blank=True, help_text="When the writer last changed it.")
 
@@ -201,6 +207,18 @@ class Reply(models.Model):
     class Meta:
         ordering = ["created_at", "id"]
         verbose_name_plural = "replies"
+
+
+class AnswerRequest(models.Model):
+    """The asker asked a verified person to answer their question."""
+
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name="requests")
+    to_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="answer_requests")
+    from_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="+")
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["question", "to_user"], name="one_request_per_person")]
 
 
 class AnswerFeedback(models.Model):
@@ -310,11 +328,13 @@ class Notification(models.Model):
         CONFIRMED = "confirmed", "Your answer is still correct"
         QUESTION = "question", "New question in a topic you follow"
         FEEDBACK = "feedback", "A reader said what is missing in your answer"
+        REQUEST = "request", "Someone asked you to answer their question"
+        RECHECK = "recheck", "Is your old answer still correct?"
         HIDDEN = "hidden", "A moderator hid your post"
         DUPLICATE = "duplicate", "A moderator linked your question to an earlier one"
 
     # What a person may switch off. What a moderator did is always told.
-    CHOOSABLE = ("answer", "reply", "accepted", "confirmed", "feedback", "question")
+    CHOOSABLE = ("answer", "reply", "accepted", "confirmed", "feedback", "request", "recheck", "question")
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notifications")
     type = models.CharField(max_length=12, choices=Type.choices)

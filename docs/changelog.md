@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 — Ask an expert, and rechecking old answers
+
+- `GET /questions/:id/experts` and `POST /questions/:id/requests`: the asker asks up to
+  three verified people to answer. New notification kind `request`.
+- Writers are asked once a year whether an untouched answer is still correct (notification
+  kind `recheck`), and answer with `POST /answers/:id/still-correct`.
+
 ## 2026-12-07 — "What was missing?" and duplicates
 
 - `POST /answers/:id/feedback`: a reader tells the writer what was missing. New

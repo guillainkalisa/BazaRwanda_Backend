@@ -41,6 +41,9 @@ status (400, 401, 403, 404, 409, 429).
 | `POST /users/me/delete` | member | `{password}`; closes the account |
 | `POST /questions/:id/me-too` | member, not the asker | "I have this question too", or take it back; answers `{meToo, me_too}` |
 | `POST /questions/:id/duplicate` | moderator | `{original_id}` links the question to the earlier one that answers it; `null` removes the link |
+| `GET /questions/:id/experts` | the asker | Verified people who have not answered, the most active in the topic first; who was asked; how many may still be asked |
+| `POST /questions/:id/requests` | the asker | `{user_id}`: ask one verified person to answer (three per question) |
+| `POST /answers/:id/still-correct` | the writer | Says the answer still holds today (`author_confirmed_at`) |
 | `POST /answers/:id/feedback` | member, not the writer | `{text}`: what was missing in the answer; only its writer reads it |
 | `GET /questions/similar?title=` | anyone | Up to 5 questions that look like the title being typed (`&exclude=` leaves one out) |
 | `GET /notifications` | member | The latest 50 and the number unread |
@@ -72,6 +75,14 @@ host passes them on to this server ([deployment.md](deployment.md)).
 - Hidden posts never appear. A closed account is shown as "Anonymous".
 
 ## Decided here
+
+- **Asking an expert:** only the asker, only verified accounts, three per question, and
+  never someone who has already answered. Asking the same person twice changes nothing.
+- **"Is it still correct?"** needs no scheduled job. When a person opens their
+  notifications, the backend looks for their answers that are over a year old and were not
+  edited, confirmed by a reader or confirmed by the writer within the year, and asks about
+  three of them at most. Each answer is asked about once a year (`recheck_asked_at`). People
+  who never open the site are never asked, which is fine: they would not see it anyway.
 
 - **Feedback on an answer** ("What was missing?") is kept without showing who wrote it: the
   writer's own answers carry a `feedback` list of texts and dates, and nobody else receives

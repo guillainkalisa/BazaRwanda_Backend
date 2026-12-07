@@ -3,7 +3,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 
-from .models import Answer, AnswerFeedback, Category, Notification, Question, Reply, Report, Tag, User
+from .models import Answer, AnswerFeedback, AnswerRequest, Category, Notification, Question, Reply, Report, Tag, User
 
 
 @admin.register(User)
@@ -62,6 +62,6 @@ class ReportAdmin(admin.ModelAdmin):
     raw_id_fields = ["question", "answer", "reporter", "resolved_by"]
 
 
-admin.site.register([Tag, Reply, Notification, AnswerFeedback])
+admin.site.register([Tag, Reply, Notification, AnswerFeedback, AnswerRequest])
 admin.site.site_header = "Baza Rwanda"
 admin.site.site_title = "Baza Rwanda"

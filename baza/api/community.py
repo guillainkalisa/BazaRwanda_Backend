@@ -9,6 +9,7 @@ from ..auth import IsModerator
 from ..models import Answer, Notification, Question, Report
 from ..text import plain
 from . import presenters
+from .answers import ask_again
 from .common import as_int, login_required, notify, scoped
 from .errors import Forbidden, NotFound, Problem
 
@@ -18,6 +19,7 @@ from .errors import Forbidden, NotFound, Problem
 @api_view(["GET"])
 @login_required()
 def notifications(request):
+    ask_again(request.user)
     mine = Notification.objects.filter(user=request.user)
     recent = mine.select_related("actor", "question", "category").order_by("-created_at", "-id")[:50]
     return Response(

@@ -134,6 +134,7 @@ def answer_view(answer, mine=None):
         "confirmations": answer.confirmation_count,
         "isConfirmed": answer.id in mine.get("confirmed", ()),
         "last_confirmed_at": iso(answer.last_confirmed_at),
+        "author_confirmed_at": iso(answer.author_confirmed_at),
         "replies": [reply_view(reply) for reply in answer.replies.all()],
     }
 

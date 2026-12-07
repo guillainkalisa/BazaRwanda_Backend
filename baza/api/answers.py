@@ -1,5 +1,8 @@
 """Answering, voting on answers, replying, and "Still correct"."""
 
+from datetime import timedelta
+
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import api_view, throttle_classes
@@ -125,6 +128,42 @@ def create_reply(request, answer_id):
     reply = Reply.objects.create(answer=answer, author=request.user, body=body)
     notify(answer.author_id, "reply", request.user, question=answer.question)
     return Response({"data": presenters.reply_view(reply)}, status=status.HTTP_201_CREATED)
+
+
+RECHECK_AFTER = timedelta(days=365)  # the frontend warns about an answer of this age
+RECHECKS_AT_ONCE = 3
+
+
+def ask_again(user):
+    """Asks the writer of answers that nobody touched for a year whether they are still
+    correct: once a year for each answer, a few at a time. Called when the person looks at
+    their notifications, so it needs no scheduled job."""
+    limit = timezone.now() - RECHECK_AFTER
+    never_or_before = lambda field: Q(**{f"{field}__isnull": True}) | Q(**{f"{field}__lt": limit})  # noqa: E731
+    old = (
+        Answer.objects.filter(author=user, hidden=False, question__hidden=False, created_at__lt=limit)
+        .filter(never_or_before("edited_at"), never_or_before("last_confirmed_at"))
+        .filter(never_or_before("author_confirmed_at"), never_or_before("recheck_asked_at"))
+        .select_related("question")
+        .order_by("created_at")[:RECHECKS_AT_ONCE]
+    )
+    for answer in old:
+        notify(user.id, "recheck", None, question=answer.question)
+        answer.recheck_asked_at = timezone.now()
+        answer.save(update_fields=["recheck_asked_at"])
+
+
+@api_view(["POST"])
+@login_required()
+@throttle_classes([scoped("write")])
+def still_correct(request, answer_id):
+    """The writer says their own answer is still correct today."""
+    answer = _visible_answer(answer_id)
+    if answer.author_id != request.user.id:
+        raise Forbidden("Only the writer of the answer can do this.")
+    answer.author_confirmed_at = timezone.now()
+    answer.save(update_fields=["author_confirmed_at"])
+    return Response({"data": {"author_confirmed_at": presenters.iso(answer.author_confirmed_at)}})
 
 
 @api_view(["POST"])

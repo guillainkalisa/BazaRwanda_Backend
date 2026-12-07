@@ -18,6 +18,7 @@ baza/
     accounts.py    sign up, log in, Google, profiles
     account.py     one's own password, email, photo; closing the account
     questions.py   topics, feed and search, one question, asking, votes, follows
+    experts.py     asking a verified person to answer
     answers.py     answering, votes, replies, "Still correct"
     community.py   notifications, reports, moderation
     presenters.py  database rows -> the JSON the frontend reads

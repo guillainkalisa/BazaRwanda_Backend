@@ -4,7 +4,16 @@ from baza.models import Notification
 
 from .base import ApiTest
 
-ALL_ON = {"answer": True, "reply": True, "accepted": True, "confirmed": True, "feedback": True, "question": True}
+ALL_ON = {
+    "answer": True,
+    "reply": True,
+    "accepted": True,
+    "confirmed": True,
+    "feedback": True,
+    "request": True,
+    "recheck": True,
+    "question": True,
+}
 
 
 class NotificationChoicesTest(ApiTest):
