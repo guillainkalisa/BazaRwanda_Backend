@@ -3,7 +3,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 
-from .models import Answer, Category, Notification, Question, Reply, Report, Tag, User
+from .models import Answer, AnswerFeedback, Category, Notification, Question, Reply, Report, Tag, User
 
 
 @admin.register(User)
@@ -43,8 +43,8 @@ class QuestionAdmin(admin.ModelAdmin):
     list_display = ["title", "author", "category", "hidden", "created_at"]
     list_filter = ["hidden", "category"]
     search_fields = ["title", "body"]
-    raw_id_fields = ["author", "accepted_answer"]
-    exclude = ["followers"]
+    raw_id_fields = ["author", "accepted_answer", "duplicate_of"]
+    exclude = ["followers", "me_too"]
 
 
 @admin.register(Answer)
@@ -62,6 +62,6 @@ class ReportAdmin(admin.ModelAdmin):
     raw_id_fields = ["question", "answer", "reporter", "resolved_by"]
 
 
-admin.site.register([Tag, Reply, Notification])
+admin.site.register([Tag, Reply, Notification, AnswerFeedback])
 admin.site.site_header = "Baza Rwanda"
 admin.site.site_title = "Baza Rwanda"

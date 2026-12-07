@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 — "What was missing?" and duplicates
+
+- `POST /answers/:id/feedback`: a reader tells the writer what was missing. New
+  notification kind `feedback`.
+- `POST /questions/:id/duplicate`: a moderator links a question to the earlier one that
+  answers it. Questions carry `duplicate_of`. New notification kind `duplicate`.
+
 ## 2026-12-07 — Fewer duplicates
 
 - `POST /questions/:id/me-too`: "I have this question too". Those people are told when

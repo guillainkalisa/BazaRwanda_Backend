@@ -2,6 +2,7 @@
 <article>
 <p><a href="{{ site_url }}/">Baza Rwanda</a> · {{ question.category.name }}</p>
 <h1 style="font-size: 1.5rem; font-weight: 700; margin: 0.5rem 0">{{ question.title }}</h1>
+{% if original %}<p>Asked before: <a href="{{ address }}">{{ original.title }}</a></p>{% endif %}
 {% if question.body %}{{ question.body|linebreaks }}{% endif %}
 <p>{{ question.author.name|default:"Anonymous" }} · <time datetime="{{ question.created_at|date:'c' }}">{{ question.created_at|date:"j F Y" }}</time></p>
 {% for answer in answers %}

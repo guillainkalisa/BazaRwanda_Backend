@@ -4,11 +4,12 @@ from django.db import transaction
 from django.db.models import Case, IntegerField, Q, Value, When
 from django.utils import timezone
 from rest_framework import status
-from rest_framework.decorators import api_view, throttle_classes
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.exceptions import NotAuthenticated
 from rest_framework.response import Response
 
 from .. import similar
+from ..auth import IsModerator
 from ..models import Answer, AnswerConfirmation, AnswerVote, Category, Question, QuestionVote, Tag
 from ..text import plain
 from . import presenters
@@ -228,6 +229,7 @@ def question_detail(request, question_id):
         ids = [answer.id for answer in answers]
         votes = dict(AnswerVote.objects.filter(user=user, answer_id__in=ids).values_list("answer_id", "value"))
         mine = {
+            "user_id": user.id,
             "up": {answer_id for answer_id, value in votes.items() if value == 1},
             "down": {answer_id for answer_id, value in votes.items() if value == -1},
             "confirmed": set(
@@ -337,6 +339,38 @@ def me_too(request, question_id):
         raise Forbidden("This is your own question.")
     said = _toggle_follow(question.me_too, request.user)
     return Response({"data": {"meToo": said, "me_too": question.me_too.count()}})
+
+
+@api_view(["POST"])
+@login_required()
+@permission_classes([IsModerator])
+def mark_duplicate(request, question_id):
+    """A moderator links a question to the earlier one that already answers it.
+    `{"original_id": null}` removes the link."""
+    question = _visible_question(question_id)
+    wanted = request.data.get("original_id")
+    if wanted is None:
+        question.duplicate_of = None
+        question.save(update_fields=["duplicate_of"])
+        return Response({"data": {"duplicate_of": None}})
+
+    original = Question.objects.filter(pk=as_int(wanted), hidden=False).first()
+    if original is None:
+        raise NotFound("The earlier question was not found.")
+    # Links never form a chain: everything points to the question that holds the answers.
+    if original.duplicate_of_id:
+        original = original.duplicate_of
+    if original.id == question.id or original.hidden:
+        raise Problem("Choose another question: this one cannot be linked to itself.")
+
+    changed = question.duplicate_of_id != original.id
+    with transaction.atomic():
+        question.duplicates.update(duplicate_of=original)
+        question.duplicate_of = original
+        question.save(update_fields=["duplicate_of"])
+    if changed:
+        notify(question.author_id, "duplicate", None, question=question)
+    return Response({"data": {"duplicate_of": presenters.duplicate_view(question)}})
 
 
 @api_view(["GET"])

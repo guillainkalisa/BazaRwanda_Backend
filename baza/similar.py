@@ -46,7 +46,8 @@ def find(title, exclude=None, limit=LIMIT):
         return []
 
     mentions_one = reduce(or_, (Q(title__icontains=word) | Q(body__icontains=word) for word in wanted))
-    candidates = presenters.visible_questions().filter(mentions_one).order_by("-created_at")
+    # A question linked to an earlier one is left out: the earlier one holds the answers.
+    candidates = presenters.visible_questions().filter(mentions_one, duplicate_of__isnull=True).order_by("-created_at")
     if exclude:
         candidates = candidates.exclude(pk=exclude)
 

@@ -22,7 +22,7 @@ def iso(moment):
 def visible_questions():
     return (
         Question.objects.filter(hidden=False)
-        .select_related("author", "category")
+        .select_related("author", "category", "duplicate_of")
         .annotate(
             up=Count("votes", filter=Q(votes__value=1), distinct=True),
             down=Count("votes", filter=Q(votes__value=-1), distinct=True),
@@ -59,6 +59,14 @@ def question_status(question):
     return "Trending" if recent and question.up + question.answer_count >= TRENDING_ACTIVITY else "Active"
 
 
+def duplicate_view(question):
+    """The earlier question a moderator linked this one to, if it can still be read."""
+    original = question.duplicate_of
+    if original is None or original.hidden:
+        return None
+    return {"id": original.id, "slug": original.slug, "title": original.title}
+
+
 def question_summary(question):
     """`question` comes from visible_questions()."""
     author = question.author
@@ -81,6 +89,7 @@ def question_summary(question):
         "answers": question.answer_count,
         "me_too": question.me_too_count,
         "accepted_answer_id": question.accepted_answer_id,
+        "duplicate_of": duplicate_view(question),
     }
 
 
@@ -97,10 +106,17 @@ def reply_view(reply):
 
 def answer_view(answer, mine=None):
     """`answer` comes from visible_answers(). `mine` holds what the current user did:
-    `{"up": {ids}, "down": {ids}, "confirmed": {ids}}`."""
+    `{"up": {ids}, "down": {ids}, "confirmed": {ids}, "user_id": id}`."""
     mine = mine or {}
     author = answer.author
+    # What readers found missing is for the writer alone, and carries no names.
+    for_writer = {}
+    if mine.get("user_id") == author.id:
+        for_writer["feedback"] = [
+            {"text": item.text, "created_at": iso(item.created_at)} for item in answer.feedback.all()[:20]
+        ]
     return {
+        **for_writer,
         "id": answer.id,
         "question_id": answer.question_id,
         "author": author.name,

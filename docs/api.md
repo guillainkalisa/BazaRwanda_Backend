@@ -40,6 +40,8 @@ status (400, 401, 403, 404, 409, 429).
 | `GET /users/:id/photo` | anyone | The photo itself |
 | `POST /users/me/delete` | member | `{password}`; closes the account |
 | `POST /questions/:id/me-too` | member, not the asker | "I have this question too", or take it back; answers `{meToo, me_too}` |
+| `POST /questions/:id/duplicate` | moderator | `{original_id}` links the question to the earlier one that answers it; `null` removes the link |
+| `POST /answers/:id/feedback` | member, not the writer | `{text}`: what was missing in the answer; only its writer reads it |
 | `GET /questions/similar?title=` | anyone | Up to 5 questions that look like the title being typed (`&exclude=` leaves one out) |
 | `GET /notifications` | member | The latest 50 and the number unread |
 | `POST /notifications/read` | member | Mark all (or `ids`) as read |
@@ -71,6 +73,16 @@ host passes them on to this server ([deployment.md](deployment.md)).
 
 ## Decided here
 
+- **Feedback on an answer** ("What was missing?") is kept without showing who wrote it: the
+  writer's own answers carry a `feedback` list of texts and dates, and nobody else receives
+  it. One text per reader and answer; sending again replaces it and does not notify again.
+- **Duplicates:** links never form a chain. Linking to a question that is itself linked
+  lands on its original, and questions that pointed to the newly linked one are moved along.
+  A linked question takes no new answers (409), is left out of the sitemap and of the
+  similar-question suggestions, and its page names the original as the canonical address.
+  If the original is later hidden, the link stops counting. `hidden` and `duplicate`
+  notifications cannot be switched off.
+
 - **"Me too"** does not create a follow: it is its own list. People on it are told about a
   new answer like followers are. Questions carry the count as `me_too`; the page of one
   question also says whether the reader is on the list (`pageHeaderInfo.meToo`).
@@ -80,7 +92,7 @@ host passes them on to this server ([deployment.md](deployment.md)).
   the words are scored. This is enough for thousands of questions, not for millions.
 
 - **Notification choices:** `answer`, `reply`, `accepted`, `confirmed` and `question` can be
-  switched off; `hidden` (a moderator hid your post) is always told. A kind that is off is
+  switched off (and `feedback`, added later); what a moderator did is always told. A kind that is off is
   not stored at all, so switching it back on does not bring old ones back.
 
 - **Sensitive changes ask for the password again** (password, email, closing the account),

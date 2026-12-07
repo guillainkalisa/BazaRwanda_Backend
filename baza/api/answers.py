@@ -5,8 +5,8 @@ from rest_framework import status
 from rest_framework.decorators import api_view, throttle_classes
 from rest_framework.response import Response
 
-from ..models import Answer, AnswerConfirmation, AnswerVote, Question, Reply
-from ..text import clean_html, escaped, has_text
+from ..models import Answer, AnswerConfirmation, AnswerFeedback, AnswerVote, Question, Reply
+from ..text import clean_html, escaped, has_text, plain
 from . import presenters
 from .common import as_int, login_required, notify, scoped
 from .errors import Forbidden, NotFound, Problem
@@ -29,6 +29,8 @@ def create_answer(request):
     question = Question.objects.filter(pk=as_int(request.data.get("question_id")), hidden=False).first()
     if question is None:
         raise NotFound("Question not found.")
+    if question.duplicate_of_id and not question.duplicate_of.hidden:
+        raise Problem("This question was asked before. Answer the earlier question instead.", 409)
     body = _clean_answer(request.data.get("body"))
 
     answer = Answer.objects.create(question=question, author=request.user, body=body)
@@ -123,6 +125,26 @@ def create_reply(request, answer_id):
     reply = Reply.objects.create(answer=answer, author=request.user, body=body)
     notify(answer.author_id, "reply", request.user, question=answer.question)
     return Response({"data": presenters.reply_view(reply)}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["POST"])
+@login_required("Log in to say what was missing.")
+@throttle_classes([scoped("write")])
+def answer_feedback(request, answer_id):
+    """A reader tells the writer what was missing. Sending again replaces the first text."""
+    answer = _visible_answer(answer_id)
+    if answer.author_id == request.user.id:
+        raise Forbidden("This is your own answer.")
+    text = plain(request.data.get("text"), 300)
+    if not text:
+        raise Problem("Write what was missing.")
+    _, created = AnswerFeedback.objects.update_or_create(
+        answer=answer, user=request.user, defaults={"text": text, "created_at": timezone.now()}
+    )
+    if created:
+        # Without a name: the writer learns what to improve, not who said it.
+        notify(answer.author_id, "feedback", None, question=answer.question)
+    return Response({"success": True}, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
 
 
 @api_view(["POST"])

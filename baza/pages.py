@@ -192,12 +192,15 @@ def question_page(request, question_id, slug=""):
 
     answers = list(presenters.visible_answers().filter(question=question).order_by("created_at", "id")[:MAX_ANSWERS])
     best = best_answer(question, answers)
-    address = question_url(question)
+    # A question linked to an earlier one tells search engines that the earlier one counts.
+    original = question.duplicate_of if question.duplicate_of_id and not question.duplicate_of.hidden else None
+    address = question_url(original or question)
     description = shortened(text_of(best.body) if best else question.body) or question.title
     context = {
         "question": question,
         "answers": answers,
         "best": best,
+        "original": original,
         "address": address,
         "description": description,
         "site_url": site_url(),
@@ -216,7 +219,7 @@ def app_page(request):
 
 @require_GET
 def sitemap(request):
-    questions = presenters.visible_questions().order_by("-created_at")[:SITEMAP_LIMIT]
+    questions = presenters.visible_questions().filter(duplicate_of__isnull=True).order_by("-created_at")[:SITEMAP_LIMIT]
     lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     lines.append(f"<url><loc>{site_url()}/</loc></url>")
     lines.append(f"<url><loc>{site_url()}/guidelines</loc></url>")

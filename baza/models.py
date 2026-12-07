@@ -157,6 +157,14 @@ class Question(models.Model):
     me_too = models.ManyToManyField(
         User, related_name="me_too_questions", blank=True, help_text='People who said "I have this question too".'
     )
+    duplicate_of = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="duplicates",
+        help_text="The question that already answers this one, chosen by a moderator.",
+    )
     hidden = models.BooleanField(default=False, db_index=True, help_text="Hidden by a moderator.")
     created_at = models.DateTimeField(default=timezone.now, db_index=True)
     edited_at = models.DateTimeField(null=True, blank=True, help_text="When the writer last changed it.")
@@ -193,6 +201,20 @@ class Reply(models.Model):
     class Meta:
         ordering = ["created_at", "id"]
         verbose_name_plural = "replies"
+
+
+class AnswerFeedback(models.Model):
+    """What a reader found missing in an answer. Only its writer reads it, without a name."""
+
+    answer = models.ForeignKey(Answer, on_delete=models.CASCADE, related_name="feedback")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="+")
+    text = models.CharField(max_length=300, help_text="Plain text.")
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name_plural = "answer feedback"
+        constraints = [models.UniqueConstraint(fields=["answer", "user"], name="one_feedback_per_answer")]
 
 
 class Vote(models.Model):
@@ -287,10 +309,12 @@ class Notification(models.Model):
         ACCEPTED = "accepted", "Your answer solved it"
         CONFIRMED = "confirmed", "Your answer is still correct"
         QUESTION = "question", "New question in a topic you follow"
+        FEEDBACK = "feedback", "A reader said what is missing in your answer"
         HIDDEN = "hidden", "A moderator hid your post"
+        DUPLICATE = "duplicate", "A moderator linked your question to an earlier one"
 
-    # What a person may switch off. A post hidden by a moderator is always told.
-    CHOOSABLE = ("answer", "reply", "accepted", "confirmed", "question")
+    # What a person may switch off. What a moderator did is always told.
+    CHOOSABLE = ("answer", "reply", "accepted", "confirmed", "feedback", "question")
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notifications")
     type = models.CharField(max_length=12, choices=Type.choices)

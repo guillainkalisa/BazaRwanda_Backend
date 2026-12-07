@@ -24,6 +24,7 @@ urlpatterns = [
     path("questions/similar", questions.similar_questions),
     path("questions/<int:question_id>/follow", questions.follow_question),
     path("questions/<int:question_id>/me-too", questions.me_too),
+    path("questions/<int:question_id>/duplicate", questions.mark_duplicate),
     path("questions/<int:question_id>/accept", questions.accept_answer),
     # Answers
     path("answers", answers.create_answer),
@@ -33,6 +34,7 @@ urlpatterns = [
     path("answers/<int:answer_id>/replies", answers.create_reply),
     path("replies/<int:reply_id>", answers.reply_detail),
     path("answers/<int:answer_id>/confirm", answers.confirm_answer),
+    path("answers/<int:answer_id>/feedback", answers.answer_feedback),
     # People
     path("users/me", accounts.update_me),
     path("users/me/password", account.change_password),
