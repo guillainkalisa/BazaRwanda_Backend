@@ -47,6 +47,9 @@ class User(AbstractBaseUser, PermissionsMixin):
         max_length=500, blank=True, help_text="A web address (Google) or the path of the uploaded photo."
     )
     google_sub = models.CharField(max_length=64, blank=True, db_index=True, help_text="Google's id for this person.")
+    muted_notifications = models.JSONField(
+        default=list, blank=True, help_text="The kinds of notification this person switched off."
+    )
 
     is_moderator = models.BooleanField(default=False, help_text="May review reports and hide posts.")
     verification_type = models.CharField(max_length=20, choices=Verification.choices, blank=True, default="")
@@ -282,6 +285,9 @@ class Notification(models.Model):
         CONFIRMED = "confirmed", "Your answer is still correct"
         QUESTION = "question", "New question in a topic you follow"
         HIDDEN = "hidden", "A moderator hid your post"
+
+    # What a person may switch off. A post hidden by a moderator is always told.
+    CHOOSABLE = ("answer", "reply", "accepted", "confirmed", "question")
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notifications")
     type = models.CharField(max_length=12, choices=Type.choices)

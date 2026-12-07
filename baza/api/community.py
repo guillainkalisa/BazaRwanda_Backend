@@ -39,6 +39,28 @@ def read_notifications(request):
     return Response({"data": {"unread": Notification.objects.filter(user=request.user, read=False).count()}})
 
 
+def _choices(user):
+    return {kind: kind not in user.muted_notifications for kind in Notification.CHOOSABLE}
+
+
+@api_view(["GET", "PUT"])
+@login_required()
+def notification_choices(request):
+    """Which kinds of notification the person receives. `PUT` changes the kinds it names."""
+    user = request.user
+    if request.method == "PUT":
+        wanted = request.data.get("choices")
+        if not isinstance(wanted, dict) or not all(isinstance(value, bool) for value in wanted.values()):
+            raise Problem("Send the choices as true or false.")
+        unknown = set(wanted) - set(Notification.CHOOSABLE)
+        if unknown:
+            raise Problem("This kind of notification cannot be switched on or off.")
+        choices = {**_choices(user), **wanted}
+        user.muted_notifications = [kind for kind in Notification.CHOOSABLE if not choices[kind]]
+        user.save(update_fields=["muted_notifications"])
+    return Response({"data": {"choices": _choices(user)}})
+
+
 # ---- Reports ----------------------------------------------------------------
 
 

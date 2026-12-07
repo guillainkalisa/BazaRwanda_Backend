@@ -41,6 +41,8 @@ status (400, 401, 403, 404, 409, 429).
 | `POST /users/me/delete` | member | `{password}`; closes the account |
 | `GET /notifications` | member | The latest 50 and the number unread |
 | `POST /notifications/read` | member | Mark all (or `ids`) as read |
+| `GET /users/me/notifications` | member | `{choices}`: which kinds of notification the person receives |
+| `PUT /users/me/notifications` | member | `{choices: {answer: false}}` changes the kinds named; the others stay |
 | `POST /reports` | member, not the writer | Report a question or an answer |
 | `GET /moderation/cases` | moderator | Open cases, or `?status=resolved` |
 | `POST /moderation/cases/:type/:id` | moderator | `keep`, `hide` or `restore` |
@@ -66,6 +68,10 @@ host passes them on to this server ([deployment.md](deployment.md)).
 - Hidden posts never appear. A closed account is shown as "Anonymous".
 
 ## Decided here
+
+- **Notification choices:** `answer`, `reply`, `accepted`, `confirmed` and `question` can be
+  switched off; `hidden` (a moderator hid your post) is always told. A kind that is off is
+  not stored at all, so switching it back on does not bring old ones back.
 
 - **Sensitive changes ask for the password again** (password, email, closing the account),
   answered with 403 when it is wrong. An account made with Google that has no password is

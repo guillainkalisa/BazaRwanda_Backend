@@ -5,7 +5,7 @@ from functools import wraps
 from rest_framework.exceptions import NotAuthenticated, Throttled
 from rest_framework.throttling import SimpleRateThrottle
 
-from ..models import Notification
+from ..models import Notification, User
 
 
 def login_required(message="Log in first."):
@@ -45,8 +45,11 @@ def check_rate(request, name):
 
 
 def notify(user_id, kind, actor=None, question=None, category=None):
-    """Adds a line under someone's bell. Nobody is told about their own action."""
+    """Adds a line under someone's bell. Nobody is told about their own action, or about
+    a kind of event they switched off."""
     if not user_id or (actor is not None and user_id == actor.id):
+        return
+    if User.objects.filter(pk=user_id, muted_notifications__contains=[kind]).exists():
         return
     Notification.objects.create(user_id=user_id, type=kind, actor=actor, question=question, category=category)
 

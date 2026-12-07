@@ -42,6 +42,7 @@ urlpatterns = [
     # Notifications
     path("notifications", community.notifications),
     path("notifications/read", community.read_notifications),
+    path("users/me/notifications", community.notification_choices),
     # Reports and moderation
     path("reports", community.create_report),
     path("moderation/cases", community.moderation_cases),

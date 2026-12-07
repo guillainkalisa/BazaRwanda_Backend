@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-07 — Notification choices
+
+- `GET` and `PUT /users/me/notifications`: a person chooses which kinds of notification
+  they receive. A post hidden by a moderator is always told.
+
 ## 2026-12-07 — Pages for link previews and search engines
 
 - `/questions/:id` and `/questions/:id/:slug` answer with the frontend's page, with the
