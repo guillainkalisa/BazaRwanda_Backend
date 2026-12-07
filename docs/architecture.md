@@ -8,6 +8,7 @@ baza/
   models.py        everything that is stored
   auth.py          logging in with a token; the moderator permission
   text.py          cleaning what people write
+  similar.py       finding questions that look like the one being asked
   pages.py         HTML pages for link previews and search engines, sitemap, robots.txt
   templates/baza/  what pages.py puts into the frontend's index.html
   admin.py         the staff site at /admin

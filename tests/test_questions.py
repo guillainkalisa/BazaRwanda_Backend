@@ -76,6 +76,8 @@ class Reading(ApiTest):
                 "isUpvoted": True,
                 "isDownvoted": False,
                 "isFollowing": False,
+                "meToo": False,
+                "me_too": 0,
             },
         )
         self.assertTrue(self.client.get(f"/api/questions/{other.id}").data["data"]["pageHeaderInfo"]["isFollowing"])

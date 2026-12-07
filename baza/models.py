@@ -154,6 +154,9 @@ class Question(models.Model):
         help_text="The answer the asker marked as the solution.",
     )
     followers = models.ManyToManyField(User, related_name="followed_questions", blank=True)
+    me_too = models.ManyToManyField(
+        User, related_name="me_too_questions", blank=True, help_text='People who said "I have this question too".'
+    )
     hidden = models.BooleanField(default=False, db_index=True, help_text="Hidden by a moderator.")
     created_at = models.DateTimeField(default=timezone.now, db_index=True)
     edited_at = models.DateTimeField(null=True, blank=True, help_text="When the writer last changed it.")

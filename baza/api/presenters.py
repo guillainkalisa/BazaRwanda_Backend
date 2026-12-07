@@ -27,6 +27,7 @@ def visible_questions():
             up=Count("votes", filter=Q(votes__value=1), distinct=True),
             down=Count("votes", filter=Q(votes__value=-1), distinct=True),
             answer_count=Count("answers", filter=Q(answers__hidden=False), distinct=True),
+            me_too_count=Count("me_too", distinct=True),
         )
     )
 
@@ -78,6 +79,7 @@ def question_summary(question):
         "status": question_status(question),
         "upvotes": question.up,
         "answers": question.answer_count,
+        "me_too": question.me_too_count,
         "accepted_answer_id": question.accepted_answer_id,
     }
 

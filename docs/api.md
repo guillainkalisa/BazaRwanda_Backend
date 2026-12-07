@@ -39,6 +39,8 @@ status (400, 401, 403, 404, 409, 429).
 | `PUT /users/me/photo`, `DELETE /users/me/photo` | member | `{image}` as a data URL (JPEG, PNG or WebP, at most 200 kB); answers the photo's path |
 | `GET /users/:id/photo` | anyone | The photo itself |
 | `POST /users/me/delete` | member | `{password}`; closes the account |
+| `POST /questions/:id/me-too` | member, not the asker | "I have this question too", or take it back; answers `{meToo, me_too}` |
+| `GET /questions/similar?title=` | anyone | Up to 5 questions that look like the title being typed (`&exclude=` leaves one out) |
 | `GET /notifications` | member | The latest 50 and the number unread |
 | `POST /notifications/read` | member | Mark all (or `ids`) as read |
 | `GET /users/me/notifications` | member | `{choices}`: which kinds of notification the person receives |
@@ -68,6 +70,14 @@ host passes them on to this server ([deployment.md](deployment.md)).
 - Hidden posts never appear. A closed account is shown as "Anonymous".
 
 ## Decided here
+
+- **"Me too"** does not create a follow: it is its own list. People on it are told about a
+  new answer like followers are. Questions carry the count as `me_too`; the page of one
+  question also says whether the reader is on the list (`pageHeaderInfo.meToo`).
+- **Similar questions** are scored like the frontend does on its own (`baza/similar.py`):
+  the share of the typed words found in a question, the title counting double, small words
+  and accents ignored, at least two real words. The newest 300 questions that mention one of
+  the words are scored. This is enough for thousands of questions, not for millions.
 
 - **Notification choices:** `answer`, `reply`, `accepted`, `confirmed` and `question` can be
   switched off; `hidden` (a moderator hid your post) is always told. A kind that is off is

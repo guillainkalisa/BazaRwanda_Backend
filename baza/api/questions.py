@@ -8,6 +8,7 @@ from rest_framework.decorators import api_view, throttle_classes
 from rest_framework.exceptions import NotAuthenticated
 from rest_framework.response import Response
 
+from .. import similar
 from ..models import Answer, AnswerConfirmation, AnswerVote, Category, Question, QuestionVote, Tag
 from ..text import plain
 from . import presenters
@@ -262,6 +263,8 @@ def question_detail(request, question_id):
                     "isUpvoted": my_vote == 1,
                     "isDownvoted": my_vote == -1,
                     "isFollowing": following,
+                    "meToo": bool(user) and question.me_too.filter(pk=user.pk).exists(),
+                    "me_too": question.me_too_count,
                 },
             }
         }
@@ -319,6 +322,30 @@ def follow_question(request, question_id):
     if question is None:
         raise NotFound("Question not found.")
     return Response({"data": {"isFollowing": _toggle_follow(question.followers, request.user)}})
+
+
+@api_view(["POST"])
+@login_required("Log in to say you have this question too.")
+@throttle_classes([scoped("write")])
+def me_too(request, question_id):
+    """“I have this question too”: instead of asking again. The person is told when
+    someone answers. A second call takes it back."""
+    question = Question.objects.filter(pk=question_id, hidden=False).first()
+    if question is None:
+        raise NotFound("Question not found.")
+    if question.author_id == request.user.id:
+        raise Forbidden("This is your own question.")
+    said = _toggle_follow(question.me_too, request.user)
+    return Response({"data": {"meToo": said, "me_too": question.me_too.count()}})
+
+
+@api_view(["GET"])
+def similar_questions(request):
+    """Questions that look like the title being typed on the ask page."""
+    found = similar.find(
+        plain(request.query_params.get("title"), 200), exclude=as_int(request.query_params.get("exclude"))
+    )
+    return Response({"questions": [presenters.question_summary(question) for question in found]})
 
 
 @api_view(["POST"])

@@ -137,6 +137,7 @@ def delete_account(request):
         Notification.objects.filter(user=user).delete()
         user.followed_categories.clear()
         user.followed_questions.clear()
+        user.me_too_questions.clear()
         user.email = f"closed-{user.id}@closed.invalid"  # frees the address for a new account
         user.name = ""
         user.bio = user.website = user.photo = user.google_sub = ""

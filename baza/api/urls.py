@@ -21,7 +21,9 @@ urlpatterns = [
     path("questions/downvote", questions.downvote_question),
     path("questions/categories/<int:category_id>", questions.questions_of_category),
     path("questions/<int:question_id>", questions.question_detail),
+    path("questions/similar", questions.similar_questions),
     path("questions/<int:question_id>/follow", questions.follow_question),
+    path("questions/<int:question_id>/me-too", questions.me_too),
     path("questions/<int:question_id>/accept", questions.accept_answer),
     # Answers
     path("answers", answers.create_answer),

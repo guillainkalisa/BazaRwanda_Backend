@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07 — Fewer duplicates
+
+- `POST /questions/:id/me-too`: "I have this question too". Those people are told when
+  someone answers. Questions carry the count `me_too`.
+- `GET /questions/similar?title=`: similar questions from the whole site, for the ask page.
+
 ## 2026-12-07 — Notification choices
 
 - `GET` and `PUT /users/me/notifications`: a person chooses which kinds of notification

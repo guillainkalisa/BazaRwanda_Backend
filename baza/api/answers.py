@@ -32,7 +32,11 @@ def create_answer(request):
     body = _clean_answer(request.data.get("body"))
 
     answer = Answer.objects.create(question=question, author=request.user, body=body)
-    readers = {question.author_id, *question.followers.values_list("id", flat=True)}
+    readers = {
+        question.author_id,
+        *question.followers.values_list("id", flat=True),
+        *question.me_too.values_list("id", flat=True),
+    }
     for reader_id in readers:
         notify(reader_id, "answer", request.user, question=question)
 
