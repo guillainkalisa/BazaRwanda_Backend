@@ -24,6 +24,10 @@ ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1" if DEBUG else ""
 # and the Google sign-in popup only hands the session to the first one.
 FRONTEND_ORIGINS = env_list("FRONTEND_ORIGINS", "http://localhost:5173" if DEBUG else "")
 
+# The public address of the site, as people and search engines see it. Used in the pages
+# made for link previews, in the sitemap, and to fetch the frontend's index.html.
+SITE_URL = env("SITE_URL", "") or (FRONTEND_ORIGINS[0] if FRONTEND_ORIGINS else "")
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",

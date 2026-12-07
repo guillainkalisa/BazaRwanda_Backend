@@ -45,6 +45,26 @@ status (400, 401, 403, 404, 409, 429).
 | `GET /moderation/cases` | moderator | Open cases, or `?status=resolved` |
 | `POST /moderation/cases/:type/:id` | moderator | `keep`, `hide` or `restore` |
 
+## Pages for link previews and search engines
+
+These are not under `/api` and answer with HTML, XML or text (`baza/pages.py`). The site's
+host passes them on to this server ([deployment.md](deployment.md)).
+
+| Address | What it answers |
+|---|---|
+| `GET /questions/:id` and `GET /questions/:id/:slug` | The frontend's `index.html` with the question inside: its title, the preview tags (`og:…`, `twitter:…`), the canonical address, `QAPage` structured data, and the question and its answers as text. `404` (with the app's page) for a missing or hidden question |
+| `GET /questions/…` (anything else) | The frontend's `index.html` unchanged |
+| `GET /sitemap.xml` | The home page, the guidelines and every visible question, with the date of its last change |
+| `GET /robots.txt` | Keeps crawlers out of `/api/`, `/admin/` and the members' pages, and names the sitemap |
+
+- Each question in the API carries `slug`, its title as it appears in its address
+  (`how-do-i-replace-a-lost-national-id`, at most 60 characters, possibly empty). The number
+  alone finds the question: an old or wrong slug still opens it, and the canonical address
+  tells search engines which one counts.
+- The description of a preview is the start of the answer marked as the solution, else of
+  the most useful answer, else of the question's own text.
+- Hidden posts never appear. A closed account is shown as "Anonymous".
+
 ## Decided here
 
 - **Sensitive changes ask for the password again** (password, email, closing the account),

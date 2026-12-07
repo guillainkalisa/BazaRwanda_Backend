@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 — Pages for link previews and search engines
+
+- `/questions/:id` and `/questions/:id/:slug` answer with the frontend's page, with the
+  question's title, preview tags, structured data (`QAPage`) and text already inside.
+- `/sitemap.xml` and `/robots.txt`.
+- Questions carry `slug` in the API. New setting `SITE_URL`.
+
 ## 2026-12-06 — Account basics
 
 - Change password (other devices are logged out), change email, upload or remove a profile

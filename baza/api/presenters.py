@@ -63,6 +63,7 @@ def question_summary(question):
     author = question.author
     return {
         "id": question.id,
+        "slug": question.slug,
         "title": question.title,
         "body": question.body,
         "category_id": question.category_id,

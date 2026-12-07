@@ -9,6 +9,9 @@ from django.conf import settings
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.utils import timezone
+from django.utils.text import slugify
+
+SLUG_LENGTH = 60  # of a question's title inside its address
 
 # ---- People -----------------------------------------------------------------
 
@@ -154,6 +157,11 @@ class Question(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def slug(self):
+        """The title as it appears in the address of the question. May be empty."""
+        return slugify(self.title)[:SLUG_LENGTH].strip("-")
 
 
 class Answer(models.Model):
