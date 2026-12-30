@@ -204,6 +204,8 @@ def question_page(request, question_id, slug=""):
     description = shortened(text_of(best.body) if best else question.body) or question.title
     context = {
         "question": question,
+        # In the language of the question, like the rest of the text on the page.
+        "topic": question.category.names[question.language or "en"],
         "answers": answers,
         "best": best,
         "original": original,

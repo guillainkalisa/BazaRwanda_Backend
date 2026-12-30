@@ -33,8 +33,8 @@ class UserAdmin(DjangoUserAdmin):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ["name", "description", "position"]
-    list_editable = ["position"]
+    list_display = ["name", "name_rw", "name_fr", "position"]
+    list_editable = ["name_rw", "name_fr", "position"]
     exclude = ["followers"]
 
 

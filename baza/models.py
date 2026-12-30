@@ -115,8 +115,12 @@ class AuthToken(models.Model):
 
 
 class Category(models.Model):
-    name = models.CharField(max_length=80, unique=True)
-    description = models.CharField(max_length=200, blank=True)
+    name = models.CharField(max_length=80, unique=True, help_text="In English.")
+    name_rw = models.CharField("name in Kinyarwanda", max_length=80, blank=True)
+    name_fr = models.CharField("name in French", max_length=80, blank=True)
+    description = models.CharField(max_length=200, blank=True, help_text="In English.")
+    description_rw = models.CharField("description in Kinyarwanda", max_length=200, blank=True)
+    description_fr = models.CharField("description in French", max_length=200, blank=True)
     position = models.PositiveIntegerField(default=0, help_text="Order in the list of topics.")
     followers = models.ManyToManyField(User, related_name="followed_categories", blank=True)
 
@@ -126,6 +130,16 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def names(self):
+        """The name in every language of the site; English where a translation is missing."""
+        return {"rw": self.name_rw or self.name, "en": self.name, "fr": self.name_fr or self.name}
+
+    @property
+    def descriptions(self):
+        english = self.description
+        return {"rw": self.description_rw or english, "en": english, "fr": self.description_fr or english}
 
 
 class Tag(models.Model):

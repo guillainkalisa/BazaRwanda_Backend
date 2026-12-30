@@ -41,6 +41,32 @@ TOPICS = [
     ("Everyday Life", "Utilities, internet, moving around"),
 ]
 
+# The same topics, in the same order: (name, description).
+TOPICS_RW = [
+    ("Indangamuntu n’ibyangombwa", "Indangamuntu, pasiporo, ibyemezo"),
+    ("Ubucuruzi n’imisoro", "Kwandikisha ikigo, RRA, impushya"),
+    ("Ubutaka n’imiturire", "Ibyangombwa by’ubutaka, gukodesha, impushya zo kubaka"),
+    ("Imodoka n’ingendo", "Uruhushya rwo gutwara, ibinyabiziga, imodoka rusange"),
+    ("Uburezi", "Amashuri, kaminuza, buruse"),
+    ("Ubuzima", "Ubwishingizi bw’ubuzima, ibitaro, ibigo nderabuzima"),
+    ("Akazi n’umurimo", "Gushaka akazi, amasezerano, impushya zo gukora"),
+    ("Banki n’amafaranga", "Konti, mobile money, inguzanyo"),
+    ("Viza, abinjira n’abasohoka", "Viza, impushya zo gutura"),
+    ("Ubuzima bwa buri munsi", "Amazi, amashanyarazi, interineti, ingendo"),
+]
+TOPICS_FR = [
+    ("Identité et documents", "Carte d'identité, passeport, certificats"),
+    ("Entreprises et impôts", "Créer une société, RRA, autorisations"),
+    ("Terres et logement", "Titres fonciers, location, permis de construire"),
+    ("Conduite et transport", "Permis de conduire, véhicules, transports publics"),
+    ("Éducation", "Écoles, universités, bourses"),
+    ("Santé", "Assurance maladie, hôpitaux, centres de santé"),
+    ("Emploi et travail", "Trouver un emploi, contrats, permis de travail"),
+    ("Banque et argent", "Comptes, mobile money, prêts"),
+    ("Immigration et visas", "Visas, permis de séjour"),
+    ("Vie quotidienne", "Eau, électricité, internet, déplacements"),
+]
+
 DEMO_PASSWORD = "password123"
 
 
@@ -85,7 +111,17 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, demo=False, **options):
         for position, (name, description) in enumerate(TOPICS, start=1):
-            Category.objects.update_or_create(name=name, defaults={"description": description, "position": position})
+            topic, _ = Category.objects.update_or_create(
+                name=name, defaults={"description": description, "position": position}
+            )
+            # Only what is missing: a translation corrected on the staff site is kept.
+            name_rw, description_rw = TOPICS_RW[position - 1]
+            name_fr, description_fr = TOPICS_FR[position - 1]
+            topic.name_rw = topic.name_rw or name_rw
+            topic.name_fr = topic.name_fr or name_fr
+            topic.description_rw = topic.description_rw or description_rw
+            topic.description_fr = topic.description_fr or description_fr
+            topic.save()
         self.stdout.write(f"{Category.objects.count()} topics are in place.")
         if not demo:
             return

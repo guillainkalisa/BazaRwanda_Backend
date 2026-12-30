@@ -33,7 +33,14 @@ def categories(request):
     return Response(
         {
             "categories": [
-                {"id": c.id, "name": c.name, "description": c.description, "isFollowing": c.id in followed}
+                {
+                    "id": c.id,
+                    "name": c.name,
+                    "names": c.names,
+                    "description": c.description,
+                    "descriptions": c.descriptions,
+                    "isFollowing": c.id in followed,
+                }
                 for c in Category.objects.all()
             ]
         }
@@ -274,6 +281,7 @@ def question_detail(request, question_id):
                 "relatedQuestions": [{"id": item.id, "title": item.title, "body": item.body} for item in related],
                 "pageHeaderInfo": {
                     "question_category": question.category.name,
+                    "question_category_names": question.category.names,
                     "upvotes": question.up,
                     "downvotes": question.down,
                     "isUpvoted": my_vote == 1,

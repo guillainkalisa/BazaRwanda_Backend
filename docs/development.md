@@ -55,5 +55,5 @@ with the change. CI fails when a migration is missing.
 
 ## Staff site
 
-`/admin` is for topics (name, description, order), badges (`Badge` on a user) and moderators
+`/admin` is for topics (name and description in three languages, order), badges (`Badge` on a user) and moderators
 (`is_moderator`). `is_staff` lets someone open `/admin` itself.

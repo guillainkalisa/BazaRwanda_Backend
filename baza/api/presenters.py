@@ -78,6 +78,7 @@ def question_summary(question):
         "language": question.language or None,
         "category_id": question.category_id,
         "category": question.category.name,
+        "category_names": question.category.names,
         "author": author.name,
         "author_id": public_id(author),
         "author_photo": author.photo,
@@ -173,6 +174,7 @@ def notification_view(item):
         "question_id": item.question_id,
         "question_title": item.question.title if item.question else "",
         "topic": item.category.name if item.category else None,
+        "topic_names": item.category.names if item.category else None,
         "created_at": iso(item.created_at),
         "read": item.read,
     }

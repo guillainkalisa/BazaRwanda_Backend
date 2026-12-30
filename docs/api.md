@@ -15,7 +15,7 @@ status (400, 401, 403, 404, 409, 429).
 | `POST /auth/logout` | anyone | Ends this token |
 | `GET /auth/me` | member | Who this token belongs to, and `hasPassword` |
 | `GET /auth/google` | anyone | Opens Google sign-in (popup) |
-| `GET /categories` | anyone | Topics, with `isFollowing` |
+| `GET /categories` | anyone | Topics, with `isFollowing`, and `names` and `descriptions` as `{rw, en, fr}` |
 | `POST /categories/:id/follow` | member | Follow or unfollow a topic |
 | `GET /questions` | anyone | Every question; with `page`, one searched page (`q`, `topic`, `language`, `sort`, `limit`) |
 | `GET /questions/categories/:id` | anyone | Questions of a topic |
@@ -70,6 +70,9 @@ host passes them on to this server ([deployment.md](deployment.md)).
   (`how-do-i-replace-a-lost-national-id`, at most 60 characters, possibly empty). The number
   alone finds the question: an old or wrong slug still opens it, and the canonical address
   tells search engines which one counts.
+- Wherever a topic name is sent, its translations are beside it: `names` on a topic,
+  `category_names` on a question, `question_category_names` on its page, `topic_names` on a
+  notification. A missing translation is sent in English.
 - When the language of a question is known, the page announces it (`<html lang>` and
   `inLanguage` in the structured data).
 - The description of a preview is the start of the answer marked as the solution, else of

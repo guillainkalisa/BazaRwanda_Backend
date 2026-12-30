@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 — Topics in three languages
+
+- Topics have a name and a description in Kinyarwanda and French, sent beside the English
+  ones everywhere a topic appears. They can be corrected at `/admin`.
+- `python manage.py seed` fills in the missing translations and keeps corrected ones.
+
 ## 2026-12-30 — The language of a question
 
 - Questions carry `language` (`rw`, `en`, `fr`, or `null` for older ones), accepted by

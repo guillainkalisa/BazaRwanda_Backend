@@ -71,6 +71,7 @@ class Reading(ApiTest):
             data["pageHeaderInfo"],
             {
                 "question_category": "IDs & Documents",
+                "question_category_names": self.ids.names,
                 "upvotes": 1,
                 "downvotes": 0,
                 "isUpvoted": True,
