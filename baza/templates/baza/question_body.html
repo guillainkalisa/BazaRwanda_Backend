@@ -7,7 +7,7 @@
 <p>{{ question.author.name|default:"Anonymous" }} · <time datetime="{{ question.created_at|date:'c' }}">{{ question.created_at|date:"j F Y" }}</time></p>
 {% for answer in answers %}
 <section id="answer-{{ answer.id }}" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #ddd">
-<p><strong>{{ answer.author.name|default:"Anonymous" }}</strong>{% if answer.author.verification_label %} ({{ answer.author.verification_label }}){% endif %}{% if answer.id == question.accepted_answer_id %} · ✓{% endif %} · <time datetime="{{ answer.created_at|date:'c' }}">{{ answer.created_at|date:"j F Y" }}</time></p>
+<p><strong>{{ answer.author.name|default:"Anonymous" }}</strong>{% if answer.author.verification_label %} ({{ answer.author.verification_label }}){% endif %}{% if answer.id == question.accepted_answer_id %} · ✓{% endif %}{% if answer.district %} · {{ answer.get_district_display }}{% endif %} · <time datetime="{{ answer.created_at|date:'c' }}">{{ answer.created_at|date:"j F Y" }}</time></p>
 {{ answer.body|safe }}
 </section>
 {% empty %}

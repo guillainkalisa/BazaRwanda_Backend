@@ -8,6 +8,7 @@ from rest_framework import status
 from rest_framework.decorators import api_view, throttle_classes
 from rest_framework.response import Response
 
+from ..districts import CODES as DISTRICTS
 from ..models import Answer, AnswerConfirmation, AnswerFeedback, AnswerVote, Question, Reply
 from ..text import clean_html, escaped, has_text, plain
 from . import presenters
@@ -36,7 +37,7 @@ def create_answer(request):
         raise Problem("This question was asked before. Answer the earlier question instead.", 409)
     body = _clean_answer(request.data.get("body"))
 
-    answer = Answer.objects.create(question=question, author=request.user, body=body)
+    answer = Answer.objects.create(question=question, author=request.user, body=body, district=_district(request.data))
     readers = {
         question.author_id,
         *question.followers.values_list("id", flat=True),
@@ -59,6 +60,16 @@ def _clean_answer(raw):
     return body
 
 
+def _district(data, current=""):
+    """The district the writer names; left out, it stays as it was; empty, it is removed."""
+    if "district" not in data:
+        return current
+    district = data["district"] or ""
+    if district and (not isinstance(district, str) or district not in DISTRICTS):
+        raise Problem("Choose one of the 30 districts.")
+    return district
+
+
 @api_view(["PATCH", "DELETE"])
 @throttle_classes([scoped("write")])
 def answer_detail(request, answer_id):
@@ -70,8 +81,9 @@ def answer_detail(request, answer_id):
         return Response({"success": True})
 
     answer.body = _clean_answer(request.data.get("body"))
+    answer.district = _district(request.data, current=answer.district)
     answer.edited_at = timezone.now()
-    answer.save(update_fields=["body", "edited_at"])
+    answer.save(update_fields=["body", "district", "edited_at"])
     changed = presenters.visible_answers().prefetch_related("replies__author").get(pk=answer.pk)
     return Response({"data": presenters.answer_view(changed)})
 

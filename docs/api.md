@@ -26,8 +26,8 @@ status (400, 401, 403, 404, 409, 429).
 | `POST /questions/upvote`, `/downvote` | member | Vote; the same vote again removes it |
 | `POST /questions/:id/follow` | member | Follow or unfollow |
 | `POST /questions/:id/accept` | the asker | Mark (or with `null` unmark) the answer that solved it |
-| `POST /answers` | member | Answer |
-| `PATCH /answers/:id`, `DELETE /answers/:id` | the writer | Change the `body`, or remove the answer |
+| `POST /answers` | member | Answer; `district` (one of the 30, in lower case, may be left out) says where the writer did it |
+| `PATCH /answers/:id`, `DELETE /answers/:id` | the writer | Change the `body` and `district`, or remove the answer |
 | `PATCH /replies/:id`, `DELETE /replies/:id` | the writer | Change the `body`, or remove the reply |
 | `POST /answers/upvote`, `/downvote` | member, not the writer | Vote on an answer |
 | `POST /answers/:id/replies` | member | A short plain reply |

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-31 — The district of an answer
+
+- An answer can say in which of the 30 districts it was done: `district`, for example
+  `huye` (`null` when nobody said), accepted by `POST` and `PATCH /answers`.
+- The district a reader chooses for themselves is never sent here: the frontend keeps it on
+  the device.
+
 ## 2026-12-30 — Topics in three languages
 
 - Topics have a name and a description in Kinyarwanda and French, sent beside the English

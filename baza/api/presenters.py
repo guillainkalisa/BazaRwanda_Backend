@@ -127,6 +127,7 @@ def answer_view(answer, mine=None):
         "author_verification": author.verification,
         "isOfficial": author.verification_type == "institution",
         "body": answer.body,
+        "district": answer.district or None,
         "created_at": iso(answer.created_at),
         "edited_at": iso(answer.edited_at),
         "upvotes": answer.up,

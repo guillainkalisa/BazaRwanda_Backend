@@ -49,8 +49,8 @@ class QuestionAdmin(admin.ModelAdmin):
 
 @admin.register(Answer)
 class AnswerAdmin(admin.ModelAdmin):
-    list_display = ["__str__", "author", "hidden", "created_at"]
-    list_filter = ["hidden"]
+    list_display = ["__str__", "author", "district", "hidden", "created_at"]
+    list_filter = ["hidden", "district"]
     search_fields = ["body"]
     raw_id_fields = ["author", "question"]
 

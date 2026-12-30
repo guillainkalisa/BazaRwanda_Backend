@@ -247,8 +247,10 @@ class Command(BaseCommand):
         ask(demo, 1, "Nabona nte icyemezo cy'amavuko?", "", ["irembo"], 280, language="rw")
         ask(eric, 5, "Comment demander une bourse d'études ?", "", ["bourse"], 300, language="fr")
 
-        def answer(question, author, body, hours, up=()):
-            created = Answer.objects.create(question=question, author=author, body=body, created_at=ago(hours))
+        def answer(question, author, body, hours, up=(), district=""):
+            created = Answer.objects.create(
+                question=question, author=author, body=body, district=district, created_at=ago(hours)
+            )
             AnswerVote.objects.bulk_create([AnswerVote(answer=created, user=user, value=1) for user in up])
             return created
 
@@ -328,6 +330,19 @@ class Command(BaseCommand):
             "<p>Booking is online. Dates in Kigali fill up quickly, other districts often have earlier dates.</p>",
             40,
             up=[demo],
+        )
+
+        answer(
+            q3,
+            eric,
+            guide(
+                where="Online, then the test centre",
+                steps=["Book a date online.", "Take the test at the centre on your confirmation."],
+                notes="Sample answer for development.",
+                done=month_label(2),
+            ),
+            30,
+            district="musanze",
         )
 
         Report.objects.create(

@@ -11,6 +11,8 @@ from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
 
+from . import districts
+
 SLUG_LENGTH = 60  # of a question's title inside its address
 
 # ---- People -----------------------------------------------------------------
@@ -205,6 +207,9 @@ class Answer(models.Model):
     question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name="answers")
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name="answers")
     body = models.TextField(help_text="Cleaned HTML.")
+    district = models.CharField(
+        max_length=20, choices=districts.CHOICES, blank=True, default="", help_text="Where the writer did it."
+    )
     hidden = models.BooleanField(default=False, db_index=True, help_text="Hidden by a moderator.")
     last_confirmed_at = models.DateTimeField(null=True, blank=True)
     author_confirmed_at = models.DateTimeField(
