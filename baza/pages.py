@@ -89,14 +89,18 @@ _REPLACED_TAGS = re.compile(
     r'|<link\s+rel="canonical"[^>]*>\s*',
     re.DOTALL,
 )
+_PAGE_LANGUAGE = re.compile(r'(<html\b[^>]*?\blang=")[^"]*(")')
 _APP_ELEMENT = re.compile(r'(<div id="app"[^>]*>)\s*(</div>)')
 
 
-def fill_shell(page, head, body):
+def fill_shell(page, head, body, language=""):
     """`page` with its general title and preview tags replaced by `head`, and `body`
-    placed where the app starts (the app replaces it when it has loaded)."""
+    placed where the app starts (the app replaces it when it has loaded). `language` is
+    announced as the language of the page when it is known."""
     page = _REPLACED_TAGS.sub("", page)
     page = page.replace("</head>", f"{head}</head>", 1)
+    if language:
+        page = _PAGE_LANGUAGE.sub(lambda match: f"{match.group(1)}{language}{match.group(2)}", page, count=1)
     return _APP_ELEMENT.sub(lambda match: f"{match.group(1)}{body}{match.group(2)}", page, count=1)
 
 
@@ -163,6 +167,8 @@ def structured_data(question, answers, address):
         "datePublished": iso(question.created_at),
         "author": _person(question.author),
     }
+    if question.language:
+        entity["inLanguage"] = question.language
     if best is not None:
         accepted = best.id == question.accepted_answer_id
         others = [answer for answer in answers if answer.id != best.id] if accepted else answers
@@ -208,7 +214,7 @@ def question_page(request, question_id, slug=""):
     }
     head = render_to_string("baza/question_head.html", context)
     body = render_to_string("baza/question_body.html", context)
-    return _page(fill_shell(shell(), head, body))
+    return _page(fill_shell(shell(), head, body, question.language))
 
 
 @require_GET

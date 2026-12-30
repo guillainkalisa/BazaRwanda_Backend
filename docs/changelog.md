@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-30 — The language of a question
+
+- Questions carry `language` (`rw`, `en`, `fr`, or `null` for older ones), accepted by
+  `POST` and `PATCH /questions`, and `GET /questions?page=1&language=rw` shows one language.
+- The page made for search engines announces the language of its question.
+
 ## 2026-12-07 — Ask an expert, and rechecking old answers
 
 - `GET /questions/:id/experts` and `POST /questions/:id/requests`: the asker asks up to

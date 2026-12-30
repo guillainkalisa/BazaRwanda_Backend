@@ -126,9 +126,14 @@ class Command(BaseCommand):
 
         topic = {category.position: category for category in Category.objects.all()}
 
-        def ask(author, position, title, body, tags, hours, up=(), down=()):
+        def ask(author, position, title, body, tags, hours, up=(), down=(), language="en"):
             question = Question.objects.create(
-                author=author, category=topic[position], title=title, body=body, created_at=ago(hours)
+                author=author,
+                category=topic[position],
+                title=title,
+                body=body,
+                language=language,
+                created_at=ago(hours),
             )
             question.tags.set([Tag.objects.get_or_create(name=tag)[0] for tag in tags])
             QuestionVote.objects.bulk_create(
@@ -202,6 +207,9 @@ class Command(BaseCommand):
             260,
             up=[demo, aline, desk],
         )
+
+        ask(demo, 1, "Nabona nte icyemezo cy'amavuko?", "", ["irembo"], 280, language="rw")
+        ask(eric, 5, "Comment demander une bourse d'études ?", "", ["bourse"], 300, language="fr")
 
         def answer(question, author, body, hours, up=()):
             created = Answer.objects.create(question=question, author=author, body=body, created_at=ago(hours))

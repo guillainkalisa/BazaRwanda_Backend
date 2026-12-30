@@ -17,11 +17,11 @@ status (400, 401, 403, 404, 409, 429).
 | `GET /auth/google` | anyone | Opens Google sign-in (popup) |
 | `GET /categories` | anyone | Topics, with `isFollowing` |
 | `POST /categories/:id/follow` | member | Follow or unfollow a topic |
-| `GET /questions` | anyone | Every question; with `page`, one searched page (`q`, `topic`, `sort`, `limit`) |
+| `GET /questions` | anyone | Every question; with `page`, one searched page (`q`, `topic`, `language`, `sort`, `limit`) |
 | `GET /questions/categories/:id` | anyone | Questions of a topic |
 | `GET /questions/:id` | anyone | The question, its answers and replies, related questions |
-| `POST /questions` | member | Ask |
-| `PATCH /questions/:id` | the asker | Change `title`, `description`, `tags`, `category_id`; fields left out stay |
+| `POST /questions` | member | Ask; `language` is `rw`, `en` or `fr` (may be left out) |
+| `PATCH /questions/:id` | the asker | Change `title`, `description`, `tags`, `category_id`, `language`; fields left out stay |
 | `DELETE /questions/:id` | the asker | Remove it, unless someone else has answered (409) |
 | `POST /questions/upvote`, `/downvote` | member | Vote; the same vote again removes it |
 | `POST /questions/:id/follow` | member | Follow or unfollow |
@@ -70,6 +70,8 @@ host passes them on to this server ([deployment.md](deployment.md)).
   (`how-do-i-replace-a-lost-national-id`, at most 60 characters, possibly empty). The number
   alone finds the question: an old or wrong slug still opens it, and the canonical address
   tells search engines which one counts.
+- When the language of a question is known, the page announces it (`<html lang>` and
+  `inLanguage` in the structured data).
 - The description of a preview is the start of the answer marked as the solution, else of
   the most useful answer, else of the question's own text.
 - Hidden posts never appear. A closed account is shown as "Anonymous".

@@ -139,10 +139,19 @@ class Tag(models.Model):
 
 
 class Question(models.Model):
+    class Language(models.TextChoices):
+        UNKNOWN = "", "Not said"
+        KINYARWANDA = "rw", "Kinyarwanda"
+        ENGLISH = "en", "English"
+        FRENCH = "fr", "French"
+
     author = models.ForeignKey(User, on_delete=models.CASCADE, related_name="questions")
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="questions")
     title = models.CharField(max_length=150)
     body = models.TextField(blank=True, help_text="Plain text.")
+    language = models.CharField(
+        max_length=2, choices=Language, default=Language.UNKNOWN, blank=True, help_text="The language it is written in."
+    )
     tags = models.ManyToManyField(Tag, related_name="questions", blank=True)
     urgency = models.PositiveSmallIntegerField(default=1)
     accepted_answer = models.ForeignKey(

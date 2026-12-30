@@ -19,6 +19,7 @@ from .errors import Forbidden, NotFound, Problem
 PAGE_SIZE = 10
 MAX_PAGE_SIZE = 50
 MAX_TAGS = 5
+LANGUAGES = [code for code in Question.Language.values if code]
 
 
 # ---- Topics -----------------------------------------------------------------
@@ -65,6 +66,8 @@ def _search(params):
     topic = as_int(params.get("topic"))
     if topic:
         questions = questions.filter(category_id=topic)
+    if params.get("language") in LANGUAGES:
+        questions = questions.filter(language=params["language"])
     for word in plain(params.get("q"), 200).split()[:8]:
         questions = questions.filter(Q(title__icontains=word) | Q(body__icontains=word))
 
@@ -128,7 +131,13 @@ def _question_fields(data, current=None):
             raise Problem(f"Use at most {MAX_TAGS} tags.")
 
     body = plain(data.get("description"), 5000) if "description" in data or current is None else current.body
-    return title, category, body, names
+
+    language = "" if current is None else current.language
+    if data.get("language"):
+        language = data["language"]
+        if language not in LANGUAGES:
+            raise Problem("The language must be rw, en or fr.")
+    return title, category, body, language, names
 
 
 def _set_tags(question, names):
@@ -139,12 +148,17 @@ def _ask(request):
     if not request.user.is_authenticated:
         raise NotAuthenticated("Log in to ask a question.")
     check_rate(request, "write")
-    title, category, body, names = _question_fields(request.data)
+    title, category, body, language, names = _question_fields(request.data)
     urgency = as_int(request.data.get("urgency_level")) or 1
     with transaction.atomic():
         # The author is the person holding the token, never a field of the request.
         question = Question.objects.create(
-            author=request.user, category=category, title=title, body=body, urgency=min(3, max(1, urgency))
+            author=request.user,
+            category=category,
+            title=title,
+            body=body,
+            language=language,
+            urgency=min(3, max(1, urgency)),
         )
         _set_tags(question, names)
         for follower_id in category.followers.values_list("id", flat=True):
@@ -172,11 +186,11 @@ def own_post(queryset, post_id, user, kind):
 def _edit_question(request, question_id):
     question = own_post(Question.objects.filter(hidden=False), question_id, request.user, "Question")
     check_rate(request, "write")
-    title, category, body, names = _question_fields(request.data, current=question)
+    title, category, body, language, names = _question_fields(request.data, current=question)
     with transaction.atomic():
-        question.title, question.category, question.body = title, category, body
+        question.title, question.category, question.body, question.language = title, category, body, language
         question.edited_at = timezone.now()
-        question.save(update_fields=["title", "category", "body", "edited_at"])
+        question.save(update_fields=["title", "category", "body", "language", "edited_at"])
         if names is not None:
             _set_tags(question, names)
     changed = presenters.visible_questions().get(pk=question.pk)

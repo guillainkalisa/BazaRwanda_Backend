@@ -75,6 +75,7 @@ def question_summary(question):
         "slug": question.slug,
         "title": question.title,
         "body": question.body,
+        "language": question.language or None,
         "category_id": question.category_id,
         "category": question.category.name,
         "author": author.name,

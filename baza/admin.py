@@ -40,8 +40,8 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
-    list_display = ["title", "author", "category", "hidden", "created_at"]
-    list_filter = ["hidden", "category"]
+    list_display = ["title", "author", "category", "language", "hidden", "created_at"]
+    list_filter = ["hidden", "language", "category"]
     search_fields = ["title", "body"]
     raw_id_fields = ["author", "accepted_answer", "duplicate_of"]
     exclude = ["followers", "me_too"]
